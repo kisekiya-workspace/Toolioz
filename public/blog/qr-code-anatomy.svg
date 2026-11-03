@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="title desc">
+  <title id="title">QR code finder patterns and data modules</title>
+  <desc id="desc">Three finder squares, a quiet zone, and data modules in the remaining grid.</desc>
+  <rect width="800" height="420" fill="#f8fafc"/>
+  <rect x="80" y="40" width="300" height="300" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+  <rect x="96" y="56" width="72" height="72" fill="#0f172a"/>
+  <rect x="108" y="68" width="48" height="48" fill="#fff"/>
+  <rect x="120" y="80" width="24" height="24" fill="#0f172a"/>
+  <rect x="292" y="56" width="72" height="72" fill="#0f172a"/>
+  <rect x="304" y="68" width="48" height="48" fill="#fff"/>
+  <rect x="316" y="80" width="24" height="24" fill="#0f172a"/>
+  <rect x="96" y="252" width="72" height="72" fill="#0f172a"/>
+  <rect x="108" y="264" width="48" height="48" fill="#fff"/>
+  <rect x="120" y="276" width="24" height="24" fill="#0f172a"/>
+  <g fill="#334155">
+    <rect x="184" y="120" width="12" height="12"/>
+    <rect x="200" y="136" width="12" height="12"/>
+    <rect x="216" y="120" width="12" height="12"/>
+    <rect x="232" y="152" width="12" height="12"/>
+    <rect x="248" y="136" width="12" height="12"/>
+    <rect x="264" y="168" width="12" height="12"/>
+    <rect x="200" y="184" width="12" height="12"/>
+    <rect x="216" y="200" width="12" height="12"/>
+    <rect x="232" y="216" width="12" height="12"/>
+    <rect x="248" y="184" width="12" height="12"/>
+    <rect x="264" y="232" width="12" height="12"/>
+    <rect x="280" y="200" width="12" height="12"/>
+    <rect x="184" y="216" width="12" height="12"/>
+    <rect x="292" y="168" width="12" height="12"/>
+    <rect x="308" y="184" width="12" height="12"/>
+    <rect x="324" y="216" width="12" height="12"/>
+    <rect x="340" y="168" width="12" height="12"/>
+    <rect x="308" y="248" width="12" height="12"/>
+    <rect x="324" y="264" width="12" height="12"/>
+    <rect x="276" y="280" width="12" height="12"/>
+    <rect x="196" y="264" width="12" height="12"/>
+  </g>
+  <rect x="72" y="32" width="316" height="316" fill="none" stroke="#16a34a" stroke-width="3" stroke-dasharray="6 6"/>
+  <text x="540" y="90" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Finder patterns</text>
+  <text x="540" y="116" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="#334155">Three corner squares</text>
+  <text x="540" y="170" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Data modules</text>
+  <text x="540" y="196" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="#334155">Payload plus Reed-Solomon</text>
+  <text x="540" y="250" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#15803d">Quiet zone</text>
+  <text x="540" y="276" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="#334155">Empty margin around the grid</text>
+  <text x="400" y="390" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="#334155">A QR code generator draws this grid from the exact string entered</text>
+</svg>

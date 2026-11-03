@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="title desc">
+  <title id="title">File page numbers versus printed page numbers</title>
+  <desc id="desc">PDF file index starts at 1 for the first object. Printed numbers may start later after a cover.</desc>
+  <rect width="800" height="420" fill="#f8fafc"/>
+  <rect x="40" y="48" width="340" height="300" rx="14" fill="#fff" stroke="#2563eb" stroke-width="3"/>
+  <text x="210" y="92" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700" fill="#1e3a8a">File page index</text>
+  <text x="210" y="140" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#334155">Page 1 = first object</text>
+  <text x="210" y="176" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#334155">Cover, if present, is page 1</text>
+  <text x="210" y="212" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#334155">Range 1-3 means objects 1, 2, 3</text>
+  <text x="210" y="268" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700" fill="#1d4ed8">What split PDF files use</text>
+  <rect x="420" y="48" width="340" height="300" rx="14" fill="#fff" stroke="#ca8a04" stroke-width="3"/>
+  <text x="590" y="92" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700" fill="#854d0e">Printed numbers</text>
+  <text x="590" y="140" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#334155">Cover may be unnumbered</text>
+  <text x="590" y="176" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#334155">Chapter 1 may start at file page 5</text>
+  <text x="590" y="212" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#334155">Roman numerals confuse ranges</text>
+  <text x="590" y="268" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700" fill="#a16207">Do not type these into the box</text>
+  <text x="400" y="390" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="#334155">Count from the first sheet in the viewer, not from the number drawn on the page</text>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="title desc">
+  <title id="title">Common compressed image size caps</title>
+  <desc id="desc">Typical form and web size targets from 50 KB to 500 KB for compressed JPEGs.</desc>
+  <rect width="800" height="420" fill="#f8fafc"/>
+  <text x="400" y="48" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="20" font-weight="700" fill="#0f172a">Typical size caps after compress images</text>
+  <rect x="48" y="88" width="704" height="36" rx="8" fill="#e2e8f0"/>
+  <rect x="48" y="88" width="70" height="36" rx="8" fill="#93c5fd"/>
+  <text x="400" y="112" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#0f172a">50 KB passport / ID photos</text>
+  <rect x="48" y="148" width="704" height="36" rx="8" fill="#e2e8f0"/>
+  <rect x="48" y="148" width="140" height="36" rx="8" fill="#60a5fa"/>
+  <text x="400" y="172" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#0f172a">100 KB many government forms</text>
+  <rect x="48" y="208" width="704" height="36" rx="8" fill="#e2e8f0"/>
+  <rect x="48" y="208" width="280" height="36" rx="8" fill="#3b82f6"/>
+  <text x="400" y="232" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#0f172a">200 KB job portals and college uploads</text>
+  <rect x="48" y="268" width="704" height="36" rx="8" fill="#e2e8f0"/>
+  <rect x="48" y="268" width="490" height="36" rx="8" fill="#1d4ed8"/>
+  <text x="400" y="292" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#fff">500 KB product photos and blog images</text>
+  <text x="400" y="350" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="#334155">A target in KB is a search over JPEG quality and scale. The cap can still be missed.</text>
+  <text x="400" y="380" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="#334155">Toolioz then saves quality 0.05 at 10% scale, which can remain larger than the target.</text>
+</svg>

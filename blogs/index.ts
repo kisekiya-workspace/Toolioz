@@ -7,10 +7,19 @@ import { blog as blog6 } from './optimizing-web-performance-webassembly-canvas-2
 import { blog as blog7 } from './the-evolution-of-web-tool-directories-and-browser-based-utility-suites';
 import { blog as blog8 } from './debt-amortization-mathematics-and-mortgage-acceleration-blueprints';
 import { blog as blog9 } from './free-online-financial-calculators-guide';
+import { blog as blog10 } from './merge-pdf-files';
+import { blog as blog11 } from './compress-images-web';
+import { blog as blog12 } from './split-pdf-files';
+import { blog as blog13 } from './qr-code-generator';
+import type { StandaloneBlog } from './types';
 
-export type StandaloneBlog = typeof blog1;
+export type { StandaloneBlog, BlogSection } from './types';
 
 export const standaloneBlogs: StandaloneBlog[] = [
+  blog12,
+  blog13,
+  blog10,
+  blog11,
   blog1,
   blog2,
   blog3,

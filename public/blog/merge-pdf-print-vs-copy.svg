@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="title desc">
+  <title id="title">Print to PDF versus page copy merge</title>
+  <desc id="desc">Page copy keeps searchable text. Print to PDF can rasterize pages into images.</desc>
+  <rect width="800" height="420" fill="#f8fafc"/>
+  <rect x="40" y="40" width="340" height="320" rx="14" fill="#fff" stroke="#16a34a" stroke-width="3"/>
+  <text x="210" y="84" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="20" font-weight="700" fill="#14532d">Page copy merge</text>
+  <text x="210" y="130" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#334155">Text stays text</text>
+  <text x="210" y="164" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#334155">Vectors stay vectors</text>
+  <text x="210" y="198" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#334155">JPEG bytes are copied</text>
+  <text x="210" y="232" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#334155">Mixed page sizes kept</text>
+  <text x="210" y="280" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700" fill="#15803d">Quality is unchanged</text>
+  <rect x="420" y="40" width="340" height="320" rx="14" fill="#fff" stroke="#dc2626" stroke-width="3"/>
+  <text x="590" y="84" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="20" font-weight="700" fill="#7f1d1d">Print to PDF</text>
+  <text x="590" y="130" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#334155">Pages go through a print pipeline</text>
+  <text x="590" y="164" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#334155">Text can become pixels</text>
+  <text x="590" y="198" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#334155">Images may be re-encoded</text>
+  <text x="590" y="232" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#334155">Transparency often flattens</text>
+  <text x="590" y="280" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700" fill="#b91c1c">Soft, larger, or both</text>
+  <text x="400" y="392" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="#334155">If a merger has a quality slider, it is compressing, not only merging</text>
+</svg>

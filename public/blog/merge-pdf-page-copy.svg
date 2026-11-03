@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="title desc">
+  <title id="title">PDF merge copies page objects</title>
+  <desc id="desc">Two source PDFs have their page objects copied into one merged document without re-encoding.</desc>
+  <rect width="800" height="420" fill="#f8fafc"/>
+  <rect x="32" y="48" width="200" height="280" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="132" y="84" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Source A</text>
+  <rect x="56" y="108" width="152" height="56" rx="8" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="132" y="142" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="#1e3a8a">Page 1 object</text>
+  <rect x="56" y="180" width="152" height="56" rx="8" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="132" y="214" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="#1e3a8a">Page 2 object</text>
+  <text x="132" y="292" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#64748b">fonts + images stay</text>
+  <rect x="300" y="48" width="200" height="280" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="400" y="84" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Source B</text>
+  <rect x="324" y="108" width="152" height="56" rx="8" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="400" y="142" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="#14532d">Page 1 object</text>
+  <rect x="324" y="180" width="152" height="56" rx="8" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="400" y="214" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="#14532d">Page 2 object</text>
+  <text x="400" y="292" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#64748b">copied, not printed</text>
+  <path d="M248 188 H276" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M516 188 H544" stroke="#334155" stroke-width="2"/>
+  <polygon points="540,180 556,188 540,196" fill="#334155"/>
+  <rect x="568" y="48" width="200" height="324" rx="12" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+  <text x="668" y="84" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Merged PDF</text>
+  <rect x="592" y="108" width="152" height="44" rx="8" fill="#dbeafe"/>
+  <text x="668" y="136" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#1e3a8a">A page 1</text>
+  <rect x="592" y="164" width="152" height="44" rx="8" fill="#dbeafe"/>
+  <text x="668" y="192" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#1e3a8a">A page 2</text>
+  <rect x="592" y="220" width="152" height="44" rx="8" fill="#dcfce7"/>
+  <text x="668" y="248" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#14532d">B page 1</text>
+  <rect x="592" y="276" width="152" height="44" rx="8" fill="#dcfce7"/>
+  <text x="668" y="304" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#14532d">B page 2</text>
+  <text x="400" y="392" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="#334155">Page copy keeps text, vectors, and original image bytes</text>
+</svg>

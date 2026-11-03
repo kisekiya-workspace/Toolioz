@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="title desc">
+  <title id="title">Repeated JPEG encoding adds artifacts</title>
+  <desc id="desc">Each extra JPEG save discards more detail. Compress images once, then keep that file.</desc>
+  <rect width="800" height="420" fill="#f8fafc"/>
+  <rect x="40" y="80" width="160" height="180" rx="12" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+  <text x="120" y="140" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700" fill="#0f172a">Original</text>
+  <text x="120" y="168" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#475569">Camera or PNG</text>
+  <text x="120" y="220" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#64748b">Full detail</text>
+  <polygon points="214,170 246,184 214,198" fill="#334155"/>
+  <rect x="256" y="80" width="160" height="180" rx="12" fill="#fff" stroke="#ca8a04" stroke-width="2"/>
+  <text x="336" y="140" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700" fill="#854d0e">JPEG pass 1</text>
+  <text x="336" y="168" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#475569">First encode</text>
+  <text x="336" y="220" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#64748b">Some detail gone</text>
+  <polygon points="430,170 462,184 430,198" fill="#334155"/>
+  <rect x="472" y="80" width="160" height="180" rx="12" fill="#fff" stroke="#ea580c" stroke-width="2"/>
+  <text x="552" y="140" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700" fill="#9a3412">JPEG pass 2</text>
+  <text x="552" y="168" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#475569">Re-saved JPEG</text>
+  <text x="552" y="220" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#64748b">More ringing</text>
+  <polygon points="646,170 678,184 646,198" fill="#334155"/>
+  <rect x="688" y="80" width="80" height="180" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="728" y="160" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#7f1d1d">Mush</text>
+  <text x="400" y="310" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Compress images once</text>
+  <text x="400" y="342" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="#334155">Canvas JPEG output is already a new encode. Do not run the same file through again.</text>
+  <text x="400" y="372" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="#334155">If the preview is readable, download that file and stop.</text>
+</svg>
