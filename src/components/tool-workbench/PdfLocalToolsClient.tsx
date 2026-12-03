@@ -9,9 +9,9 @@ import { ToolWorkbench, downloadBlob, fieldClass, primaryButtonClass, secondaryB
 
 const MAX_SIZE = 80 * 1024 * 1024;
 const PROFILES = [
-  { id: 'lossless', title: 'Lossless', description: 'Preserves every image pixel. Packs PDF objects and compresses raw streams.' },
-  { id: 'balanced', title: 'Balanced', description: 'Reduces eligible color images to at most 2,600 px on the longest side.' },
-  { id: 'small', title: 'Smaller file', description: 'Compresses eligible color images more, with a 1,700 px longest side.' },
+  { id: 'lossless', title: 'Lossless', description: 'Preserves image pixels and merges exact duplicate images.' },
+  { id: 'balanced', title: 'Balanced', description: 'Compresses eligible photos and scans up to 2,300 px on the longest side.' },
+  { id: 'small', title: 'Smaller file', description: 'Uses stronger image compression and a 1,500 px longest side.' },
 ] satisfies { id: PdfCompressionProfile; title: string; description: string }[];
 
 type Attachment = { filename: string; content: Uint8Array<ArrayBuffer> };
@@ -56,7 +56,7 @@ export default function PdfLocalToolsClient({ tool }: { tool: NewToolDefinition 
   const rotate = tool.mode === 'rotate';
   const worker = useRef<Worker | null>(null);
   const [file, setFile] = useState<File>();
-  const [profile, setProfile] = useState<PdfCompressionProfile>('lossless');
+  const [profile, setProfile] = useState<PdfCompressionProfile>('balanced');
   const [rotation, setRotation] = useState(90);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -187,6 +187,7 @@ export default function PdfLocalToolsClient({ tool }: { tool: NewToolDefinition 
           <div><dt className="text-zinc-500 dark:text-zinc-400">Output</dt><dd>{formatSize(outputSize)}</dd></div>
           <div><dt className="text-zinc-500 dark:text-zinc-400">Pages</dt><dd>{compressed.pages}</dd></div>
           <div><dt className="text-zinc-500 dark:text-zinc-400">Images re-encoded</dt><dd>{compressed.images}</dd></div>
+          {compressed.duplicates > 0 && <div><dt className="text-zinc-500 dark:text-zinc-400">Duplicate images merged</dt><dd>{compressed.duplicates}</dd></div>}
         </dl>
         <button type="button" className={secondaryButtonClass} onClick={() => downloadBlob(compressed.blob, saved ? `${basename}-compressed.pdf` : file?.name || 'document.pdf', 'application/pdf')}>
           <Download size={16} aria-hidden="true" /> {saved ? 'Download compressed PDF' : 'Download original PDF'}
