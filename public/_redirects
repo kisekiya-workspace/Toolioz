@@ -12,6 +12,7 @@
 /tools/pdf-merger /pdftools/merge-pdf 301
 /tools/image-to-pdf /pdftools/image-to-pdf 301
 /tools/pdf-to-image /pdftools/pdf-to-image 301
+/tools/audio-converter /audiotools/audio-converter 301
 
 # Equivalent legacy copies → one canonical page (not different calculations)
 /tools/base64-converter /devtools/base64-converter 301

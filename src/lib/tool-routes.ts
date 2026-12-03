@@ -23,6 +23,7 @@ export const TOOL_ALIASES: Readonly<Record<string, string>> = {
   '/tools/image-to-pdf': '/pdftools/image-to-pdf',
   '/tools/pdf-to-image': '/pdftools/pdf-to-image',
   '/tools/image-compressor': '/pdftools/image-compressor',
+  '/tools/audio-converter': '/audiotools/audio-converter',
   '/devtools/split-image-in-3': '/design/split-image-in-3',
   '/devtools/biodata-generator': '/biodata',
   '/biodata/biodata-generator': '/biodata',
@@ -48,9 +49,7 @@ export const WITHHELD_TOOL_PATHS = new Set([
 ]);
 
 /** Tools that do not reliably complete their stated job in production. */
-export const PAUSED_TOOL_PATHS = new Set([
-  '/tools/audio-converter',
-]);
+export const PAUSED_TOOL_PATHS = new Set<string>();
 
 /**
  * Tools with regulatory, statutory tax, or financial rules that change with government budgets/circulars.

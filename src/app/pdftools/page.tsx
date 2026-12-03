@@ -4,9 +4,9 @@ import PDFToolsClient from './PDFToolsClient';
 import { buildCollectionPageJsonLd, buildPageMetadata } from '@/lib/seo';
 
 export const metadata = buildPageMetadata({
-  title: 'PDF Tools | Merge, Split, Convert | Toolioz',
+  title: 'PDF Tools | Compress, Merge, Split, Convert | Toolioz',
   description:
-    'Merge, split, and convert PDF files and images in the browser. Large files may still need an external compressor for portal size caps.',
+    'Compress, merge, split, rotate, and convert PDF files in your browser. Files stay on your device.',
   path: '/pdftools',
   keywords: [
     'merge pdf online free',
@@ -21,7 +21,7 @@ export default function PDFToolsLandingPage() {
       <JSONLD
         data={buildCollectionPageJsonLd({
           name: 'PDF tools',
-          description: 'Browser-native PDF merge, split, and image conversion.',
+          description: 'Browser-based PDF compression, merge, split, rotation, and image conversion.',
           path: '/pdftools',
         })}
       />

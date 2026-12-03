@@ -39,103 +39,55 @@ export const howToPosts: HowToPost[] = [
     slug: 'compress-pdf-under-2mb',
     directUrl: '/how-to/compress-pdf-under-2mb',
     title: 'Compress a PDF under 2 MB',
-    description:
-      'Explains why a PDF stays large and which pages on Toolioz do not compress files to a 2 MB cap.',
-    keywords: [
-      'how to compress pdf under 2mb',
-      'how to shrink pdf file size free',
-      'compress pdf for email submission',
-      'reduce pdf size under 2mb online',
-      'how to optimize pdf file size without blur',
-      'client side pdf compressor privacy',
-    ],
-    updated: 'July 2026',
-    updatedIso: '2026-07-25',
-    readTime: '8 min read',
-    toolLabel: 'Open PDF tools',
-    toolHref: '/pdftools',
+    description: 'Choose a browser-based compression level, check the downloaded PDF against a 2 MB limit, and review scanned text before submitting.',
+    keywords: ['compress PDF under 2 MB', 'reduce PDF file size', 'lossless PDF compression'],
+    updated: 'December 2026',
+    updatedIso: '2026-12-03',
+    readTime: '3 min read',
+    toolLabel: 'Open Compress PDF',
+    toolHref: '/pdftools/compress-pdf',
     totalTime: 'PT3M',
     steps: [
       {
-        name: 'Start from a merged or exported PDF',
-        text: 'Toolioz does not publish a PDF compressor. After you merge files or export images to PDF, open a dedicated compressor you trust if a portal requires a size cap such as 2 MB.',
+        name: 'Try Lossless first',
+        text: 'Choose the original file and select Lossless. This packs PDF objects and compresses raw streams while preserving image pixels and selectable text.',
       },
       {
-        name: 'There is no compress-PDF control',
-        text: 'Toolioz does not have a Standard or Maximum compression profile, a 150 DPI setting, or a button that guarantees a file under 2 MB.',
+        name: 'Try Balanced for an image-heavy file',
+        text: 'If the result exceeds the limit, run Balanced on the original file. It recompresses eligible color images and reduces very large image dimensions. Use Smaller file if you need more savings.',
       },
       {
-        name: 'Image compressor output is JPEG',
-        text: 'The image compressor accepts JPEG, PNG, or WebP and saves a JPEG. It does not rewrite a PDF.',
-      },
-      {
-        name: 'Merge does not shrink the file to a cap',
-        text: 'PDF merge copies pages with pdf-lib. It does not downsample images to a 2 MB limit.',
+        name: 'Compare the size and check the download',
+        text: 'Compare the output with the portal’s limit. If the portal defines 2 MB as 2,000,000 bytes, aim below that number. Open the output and zoom in on scanned text, stamps, and fine lines before submitting.',
       },
     ],
     sections: [
       {
-        heading: 'Why PDF Files Swell Beyond 10MB: The Anatomy of PDF Bloat',
+        heading: 'Why the savings vary',
         body: [
-          'Portable Document Format (PDF) files are designed to preserve exact document fidelity across operating systems. However, this flexibility often leads to massive file bloat when documents are scanned or exported from desktop publishing software without optimization.',
-          'The primary cause of oversized PDFs is uncompressed high-resolution bitmap images. When a multi-page document is scanned at 300 DPI or 600 DPI, each page can generate an uncompressed image stream taking 3MB to 8MB of memory. Multiplying this across a 10-page application results in a 30MB+ document that fails email server caps.',
-          'Additional bloat is caused by embedded font subsets (where full font files are embedded multiple times for different document chapters), uncompressed color profiles (ICC profiles), and legacy edit histories or XML metadata tags left behind by software like Adobe Acrobat or Photoshop.',
-        ],
-      },
-      {
-        heading: 'Understanding Image Downsampling vs. Vector Text Preservation',
-        body: [
-          'The key to compressing a PDF file under 2MB without making text blurry lies in distinguishing between raster images and vector text paths.',
-          'Toolioz does not resample PDF images to 150 DPI or 96 DPI. The image compressor saves a JPEG from a JPEG, PNG, or WebP. PDF merge copies pages and does not apply a 2 MB cap.',
-          'Toolioz does not convert PDF color spaces from CMYK to RGB, and it does not apply Flate compression to reach a size cap.',
-        ],
-      },
-      {
-        heading: 'Why Client-Side In-Browser Compression is Essential for Privacy',
-        body: [
-          'Many PDF compression websites upload files to their servers. Bank statements, tax documents, passport scans, and medical records should not go there if you need them to stay on the device. Toolioz does not publish a compressor. Use software you already trust for size caps.',
-          'Toolioz does not ship a WebAssembly PDF compressor. Merge, split, and image-to-PDF run in the browser with pdf-lib, and those files are not uploaded by those tools. None of them guarantee a file under 2 MB.',
-        ],
-      },
-      {
-        heading: 'Optimizing PDFs for Government, College & Employment Portals',
-        body: [
-          'Online application portals for universities, visa applications, and government recruitment boards frequently enforce strict file upload constraints (e.g., maximum 2MB per attachment). Uploading an oversized file triggers immediate form rejection or silent failure.',
-          'Before submitting your compressed PDF, perform a quick quality check: open the file in a browser or PDF reader, zoom in to 150% on text areas to ensure crisp legibility, and verify that all scanned signature lines and official stamps remain clearly visible.',
+          'Selectable text and vector graphics typically take less space than photos and scans. The largest savings often come from oversized color images in the PDF. A text-heavy PDF or a file with already optimized images may have little room to shrink.',
+          'The browser passes through images with unsupported color spaces, masks, or encodings. When compression finds no smaller result, the original file is available to download.',
         ],
       },
     ],
     faqs: [
       {
-        question: 'Does Toolioz compress a PDF without blurring the text?',
-        answer:
-          'No. There is no PDF compression control. Text sharpness after compression is not something this site measures.',
+        question: 'Will the PDF always fit under 2 MB?',
+        answer: 'Savings depend on the input. Check the actual file size before submitting. Balanced and Smaller file offer progressively more image compression.',
       },
       {
-        question: 'How do I compress a PDF under 2MB on mobile devices (iPhone / Android)?',
-        answer:
-          'Use a dedicated PDF compressor on your phone or computer after the file exists. Toolioz merge and image-to-PDF pages do not shrink file size to a 2 MB cap.',
+        question: 'Does compression blur text?',
+        answer: 'Selectable text keeps its original sharpness. Text that is part of a scan is stored as image pixels and can soften with Balanced or Smaller file. Use Lossless when preserving every pixel matters.',
       },
       {
-        question: 'Can a password-protected PDF be compressed here?',
-        answer:
-          'No. Toolioz does not compress PDFs, locked or unlocked.',
-      },
-      {
-        question: 'Does this site offer lossy and lossless PDF compression?',
-        answer:
-          'No. Those modes are not on Toolioz. The image compressor writes a JPEG. PDF merge copies pages.',
-      },
-      {
-        question: 'Why is there no smaller PDF after using Toolioz?',
-        answer:
-          'Merge and image-to-PDF do not target a smaller file. A size cap has to be handled in other software.',
+        question: 'Can I compress a signed or password-protected PDF?',
+        answer: 'Use an unsigned, unlocked copy. A rewrite can invalidate a digital signature.',
       },
     ],
     sources: [
       {
-        label: 'ISO 32000-2: PDF 2.0 Architectural Specification',
-        href: 'https://www.iso.org/standard/63534.html',
+        label: 'ISO 32000-2 PDF specification',
+        href: 'https://pdfa.org/resource/iso-32000-2/',
       },
     ],
   },

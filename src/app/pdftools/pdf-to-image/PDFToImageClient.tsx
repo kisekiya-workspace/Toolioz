@@ -5,7 +5,6 @@ import { Footer } from '@/components/layout/Footer';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import {
-  Upload,
   FileImage,
   Download,
   Zap,
@@ -18,6 +17,7 @@ import {
 import { SEOSection } from '@/components/ui/SEOSection';
 import { FAQSchema } from '@/components/ui/FAQSchema';
 import { RelatedTools } from '@/components/ui/RelatedTools';
+import { openPdfRenderTask } from '@/lib/pdf-renderer';
 
 type OutputFormat = 'png' | 'jpeg';
 type ScaleOption = 1 | 2 | 3;
@@ -60,8 +60,14 @@ export default function PDFToImageClient() {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      setFile(e.target.files[0]);
+      const selected = e.target.files[0];
       setImages([]);
+      if (!selected.size || selected.size > 60_000_000) {
+        e.target.value = '';
+        setErrorMessage('Choose a non-empty PDF up to 60 MB.');
+        return;
+      }
+      setFile(selected);
       setErrorMessage(null);
     }
   };
@@ -73,14 +79,9 @@ export default function PDFToImageClient() {
     setImages([]);
     setErrorMessage(null);
 
+    let loadingTask: Awaited<ReturnType<typeof openPdfRenderTask>> | undefined;
     try {
-      const pdfjsLib = await import('pdfjs-dist');
-      if (typeof window !== 'undefined') {
-        pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
-      }
-
-      const arrayBuffer = await file.arrayBuffer();
-      const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+      loadingTask = await openPdfRenderTask(await file.arrayBuffer(), { stopAtErrors: true });
       const pdf = await loadingTask.promise;
 
       const MAX_PAGES = 30;
@@ -96,21 +97,22 @@ export default function PDFToImageClient() {
         const viewport = page.getViewport({ scale });
 
         const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.ceil(viewport.width));
-        canvas.height = Math.max(1, Math.ceil(viewport.height));
+        const width = Math.ceil(viewport.width);
+        const height = Math.ceil(viewport.height);
+        if (!(width > 0 && height > 0 && width <= 8192 && height <= 8192 && width * height <= 16_000_000)) {
+          throw new Error(`Page ${pageNum} is too large at this resolution. Try a lower scale.`);
+        }
+        canvas.width = width;
+        canvas.height = height;
         const context = canvas.getContext('2d');
 
         if (!context) throw new Error('Could not create canvas context');
 
-        const renderContext = {
-          canvasContext: context,
-          viewport: viewport,
-        };
-
-        // @ts-expect-error - canvas is omitted or pdfjs types are mismatched
-        await page.render(renderContext).promise;
+        await page.render({ canvas, canvasContext: context, viewport }).promise;
 
         const dataUrl = canvas.toDataURL(mimeType);
+        canvas.width = canvas.height = 0;
+        if (dataUrl === 'data:,') throw new Error(`Page ${pageNum} could not be exported as an image.`);
         generatedImages.push({
           pageNumber: pageNum,
           dataUrl,
@@ -133,6 +135,7 @@ export default function PDFToImageClient() {
       }
     } finally {
       setIsProcessing(false);
+      await loadingTask?.destroy();
     }
   };
 
@@ -187,7 +190,7 @@ export default function PDFToImageClient() {
                       <div className="mx-auto mb-8 flex h-[100px] w-[100px] items-center justify-center rounded-full bg-white text-[#ef4444]">
                         <ImageIcon size={32} />
                       </div>
-                      <h3 className="mb-2 text-[1.5rem] font-extrabold">Drop your PDF file</h3>
+                      <h3 className="mb-2 text-[1.5rem] font-extrabold">Choose a PDF file</h3>
                       <p className="mb-10 text-[var(--text-secondary)]">to extract high-quality images</p>
                       <span className="mt-6 inline-flex rounded-full border border-[rgba(239,68,68,0.2)] bg-[rgba(239,68,68,0.1)] px-4 py-2 text-[0.875rem] font-bold text-[#dc2626]">Max 60MB · Up to 30 pages</span>
                     </label>
@@ -209,6 +212,7 @@ export default function PDFToImageClient() {
                       <Button
                         variant="outline"
                         size="sm"
+                        disabled={isProcessing}
                         onClick={() => {
                           setFile(null);
                           setImages([]);
@@ -233,12 +237,16 @@ export default function PDFToImageClient() {
                           {(['png', 'jpeg'] as const).map((f) => (
                             <button
                               key={f}
+                              disabled={isProcessing}
                               className={`flex-1 cursor-pointer rounded-lg border-2 px-1.5 py-2.5 text-sm font-bold uppercase transition ${
                                 format === f
                                   ? 'border-primary bg-blue-500/10 text-primary'
                                   : 'border-border bg-transparent text-muted-foreground'
                               }`}
-                              onClick={() => setFormat(f)}
+                              onClick={() => {
+                                if (f !== format) setImages([]);
+                                setFormat(f);
+                              }}
                             >
                               {f === 'png' ? 'PNG (Lossless)' : 'JPEG (Smaller)'}
                             </button>
@@ -254,12 +262,16 @@ export default function PDFToImageClient() {
                           {([1, 2, 3] as const).map((s) => (
                             <button
                               key={s}
+                              disabled={isProcessing}
                               className={`flex-1 cursor-pointer rounded-lg border-2 px-1.5 py-2.5 text-sm font-bold transition ${
                                 scale === s
                                   ? 'border-primary bg-blue-500/10 text-primary'
                                   : 'border-border bg-transparent text-muted-foreground'
                               }`}
-                              onClick={() => setScale(s)}
+                              onClick={() => {
+                                if (s !== scale) setImages([]);
+                                setScale(s);
+                              }}
                             >
                               {s}x{' '}
                               {s === 1

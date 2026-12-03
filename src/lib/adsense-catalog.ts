@@ -72,7 +72,7 @@ export const ADSENSE_INDEX_TOOL_IDS = new Set([
 ]);
 
 /** How-tos that describe a tool Toolioz does not currently publish as a reviewed page. */
-export const ADSENSE_NOINDEX_HOWTO_SLUGS = new Set(['compress-pdf-under-2mb']);
+export const ADSENSE_NOINDEX_HOWTO_SLUGS = new Set<string>();
 
 /** Scaled or overlapping essays that should not sit in the publisher index. */
 export const ADSENSE_NOINDEX_BLOG_SLUGS = new Set([

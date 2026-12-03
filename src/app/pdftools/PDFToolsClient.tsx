@@ -35,7 +35,7 @@ export default function PDFToolsClient() {
           </h1>
           
           <p className="mx-auto mt-2 max-w-2xl text-xs sm:text-sm text-zinc-500 leading-relaxed dark:text-zinc-400">
-            Merge joins PDFs in the selected order. Split copies chosen pages. Image tools turn pages into pictures or pictures into one PDF. The file stays in the browser.
+            Compress, merge, split, and rotate PDFs, or convert between PDFs and images. Files stay in your browser.
           </p>
 
           {/* Search Box */}
@@ -44,7 +44,7 @@ export default function PDFToolsClient() {
               <Search size={18} className="ml-3 shrink-0 text-zinc-400" />
               <input
                 type="search"
-                placeholder="Search PDF tools (Merge, Images to PDF)..."
+                placeholder="Search PDF tools (Compress, Merge, Rotate)..."
                 className="w-full border-none bg-transparent px-3 py-1 text-sm font-medium text-zinc-950 outline-none placeholder:text-zinc-400 dark:text-zinc-50"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -70,9 +70,6 @@ export default function PDFToolsClient() {
               <h2 className="text-xl font-extrabold tracking-tight text-zinc-950 sm:text-2xl dark:text-zinc-50">
                 {search ? `Search Results (${filteredTools.length})` : 'All PDF Utilities'}
               </h2>
-              <p className="text-xs text-zinc-500 mt-0.5 dark:text-zinc-400">
-                Merge files in order, or wrap photos as PDF pages. Size caps for job portals usually need a separate compressor.
-              </p>
             </div>
             <Badge variant="mono" size="sm">
               {filteredTools.length} tools
@@ -140,10 +137,10 @@ export default function PDFToolsClient() {
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {[
               {
-                title: 'ATS resume PDF',
-                description: 'Fill a resume in the browser and export a PDF. Separate from merging existing files.',
-                href: '/resume-builder',
-                readTime: 'Tool',
+                title: 'Compress a PDF under 2 MB',
+                description: 'Choose a compression level and check the file against a portal size limit.',
+                href: '/how-to/compress-pdf-under-2mb',
+                readTime: 'Guide',
               },
               {
                 title: 'Merge PDFs in the browser',
@@ -186,12 +183,9 @@ export default function PDFToolsClient() {
         <div className="mx-auto max-w-3xl px-4 sm:px-6 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
           <h2 className="text-xl font-bold text-zinc-950 dark:text-zinc-50">How the PDF tools handle files</h2>
           <p className="mt-3">
-            Merge, split, image-to-PDF, and PDF-to-image run in the browser on pages labelled local
-            processing. A typical email or job-portal cap is 2&nbsp;MB; scanned pages at 300 DPI are
-            usually the reason a file misses that cap. Toolioz does not list a public PDF compressor:
-            use a dedicated compressor after merge if you need a size cap. Toolioz still loads page
-            assets and analytics over the network; only the document bytes stay local when that label
-            is present.
+            PDFs stay in your browser when you use the local tools. If a portal has a file size
+            limit, use Compress PDF after merging or converting files. Check the download size
+            against the portal limit and review scanned pages before submitting.
           </p>
         </div>
       </section>

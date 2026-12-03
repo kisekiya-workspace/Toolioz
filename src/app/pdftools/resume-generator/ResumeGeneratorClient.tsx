@@ -2,10 +2,8 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
-  Play,
   Download,
   Copy,
-  AlertCircle,
   LoaderCircle,
   CheckCircle2,
   FileText,
@@ -16,7 +14,6 @@ import {
   Eye,
 } from 'lucide-react';
 import { generateVisualPdf } from './visual-pdf';
-import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { RESUME_TEMPLATES } from './resume-templates';
 import { VISUAL_TEMPLATES } from './visual-templates';
@@ -34,9 +31,6 @@ export default function ResumeGeneratorClient() {
   const [previewScale, setPreviewScale] = useState(0.5);
 
   const [latexSource, setLatexSource] = useState(RESUME_TEMPLATES[0].source);
-  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
-  const [isCompiling, setIsCompiling] = useState(false);
-  const [compileError, setCompileError] = useState<string | null>(null);
   const [copiedLatex, setCopiedLatex] = useState(false);
   const [activeLatexTemplate, setActiveLatexTemplate] = useState(RESUME_TEMPLATES[0].id);
   const [showLatexTemplates, setShowLatexTemplates] = useState(false);
@@ -100,45 +94,11 @@ export default function ResumeGeneratorClient() {
     if (isHydrated) localStorage.setItem('resume_editor_visual_tpl', activeVisualTemplate);
   }, [activeVisualTemplate, isHydrated]);
 
-  const compilePdf = async () => {
-    setIsCompiling(true);
-    setCompileError(null);
-    try {
-      const res = await fetch('/api/pdf/resume', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ latex: latexSource }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || data.details || 'Compilation failed');
-      }
-      setPdfUrl(data.pdfUrl);
-      if (window.innerWidth < 1280) {
-        setMobilePanel('preview');
-      }
-    } catch (err: any) {
-      setCompileError(err.message || 'An error occurred while compiling.');
-    } finally {
-      setIsCompiling(false);
-    }
-  };
-
-  const downloadPdf = () => {
-    if (!pdfUrl) return;
-    const link = document.createElement('a');
-    link.href = pdfUrl;
-    link.download = `${resumeData.contact.fullName.replace(/\s+/g, '_') || 'Resume'}.pdf`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
   const downloadVisualPdf = async () => {
     setIsGenerating(true);
     try {
       const pdfBytes = await generateVisualPdf(resumeData, activeVisualTemplate);
-      const blob = new Blob([pdfBytes as any], { type: 'application/pdf' });
+      const blob = new Blob([new Uint8Array(pdfBytes)], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
@@ -146,9 +106,9 @@ export default function ResumeGeneratorClient() {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-    } catch (err: any) {
-      alert('Could not generate PDF: ' + err.message);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Could not generate the resume PDF.');
     } finally {
       setIsGenerating(false);
     }
@@ -169,15 +129,13 @@ export default function ResumeGeneratorClient() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const loadLatexTemplate = (tpl: (typeof RESUME_TEMPLATES)[number]) => {
     setActiveLatexTemplate(tpl.id);
     setLatexSource(tpl.source);
     setShowLatexTemplates(false);
-    setPdfUrl(null);
-    setCompileError(null);
   };
 
   const currentLatexTpl = RESUME_TEMPLATES.find((t) => t.id === activeLatexTemplate);
@@ -319,20 +277,6 @@ export default function ResumeGeneratorClient() {
                   <Download size={14} />
                   .tex
                 </Button>
-                <Button
-                  size="sm"
-                  onClick={compilePdf}
-                  disabled={isCompiling}
-                  className="bg-blue-600 text-white hover:bg-blue-700 font-semibold cursor-pointer"
-                >
-                  {isCompiling ? <LoaderCircle size={14} className="animate-spin" /> : <Play size={14} fill="currentColor" />}
-                  {isCompiling ? 'Compiling…' : 'Compile PDF'}
-                </Button>
-                {pdfUrl && (
-                  <Button variant="outline" size="sm" onClick={downloadPdf} className="border-zinc-200 dark:border-zinc-800">
-                    <Download size={14} /> PDF
-                  </Button>
-                )}
               </>
             ) : (
               <>
@@ -357,7 +301,7 @@ export default function ResumeGeneratorClient() {
         {mode === 'latex' ? (
           <>
             <section
-              className={`flex min-h-0 min-w-0 flex-1 flex-col border-zinc-200 dark:border-zinc-800 bg-[#0d1117] xl:border-r ${showEditPanel ? 'flex' : 'hidden xl:flex'}`}
+              className="flex min-h-0 min-w-0 flex-1 flex-col bg-[#0d1117]"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 bg-[#161b22] px-3 py-2 sm:px-4">
                 <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">LaTeX Source</span>
@@ -365,6 +309,9 @@ export default function ResumeGeneratorClient() {
                   <LatexTemplatePicker />
                   <Button variant="outline" size="sm" onClick={copyLatex} className="h-8 border-zinc-700 text-zinc-300">
                     <Copy size={13} />
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={downloadTex} className="h-8 border-zinc-700 text-zinc-300">
+                    <Download size={13} /> .tex
                   </Button>
                 </div>
                 <span className="hidden text-[10px] font-mono text-zinc-500 sm:inline">
@@ -380,69 +327,9 @@ export default function ResumeGeneratorClient() {
                   placeholder="% Write your LaTeX code here..."
                 />
               </div>
-            </section>
-
-            <section
-              className={`relative flex min-h-0 min-w-0 flex-1 flex-col bg-zinc-100 dark:bg-zinc-900/60 ${showPreviewPanel ? 'flex' : 'hidden xl:flex'}`}
-            >
-              <div className="z-10 flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 sm:px-4">
-                <span className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">PDF Preview</span>
-                {pdfUrl && (
-                  <Button variant="ghost" size="sm" onClick={downloadPdf} className="hidden h-7 text-xs xl:flex">
-                    <Download size={12} className="mr-1" />
-                    Download
-                  </Button>
-                )}
-              </div>
-              <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden p-3 sm:p-4 xl:pb-4 xl:p-8">
-                {compileError ? (
-                  <Card className="max-w-lg border-red-200 bg-red-50 p-4 text-red-900 sm:p-6 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-200">
-                    <div className="flex items-start gap-3">
-                      <AlertCircle className="mt-0.5 shrink-0 text-red-500" size={20} />
-                      <div>
-                        <h3 className="font-bold text-red-800 dark:text-red-300">Compilation Error</h3>
-                        <pre className="mt-3 overflow-x-auto whitespace-pre-wrap rounded-md bg-red-100/50 dark:bg-red-900/30 p-3 font-mono text-[11px] leading-relaxed text-red-800 dark:text-red-300">
-                          {compileError}
-                        </pre>
-                      </div>
-                    </div>
-                  </Card>
-                ) : pdfUrl ? (
-                  <iframe
-                    src={pdfUrl}
-                    className="h-full w-full max-h-full rounded-md border border-zinc-200 bg-white dark:border-zinc-800"
-                    title="PDF Preview"
-                  />
-                ) : (
-                  <div className="flex flex-col items-center justify-center px-4 text-center text-zinc-400 dark:text-zinc-500">
-                    <div className="mb-4 rounded-full bg-zinc-200 dark:bg-zinc-800 p-4">
-                      <Play size={28} className="ml-1 text-zinc-400 dark:text-zinc-500" />
-                    </div>
-                    <p className="font-medium text-zinc-600 dark:text-zinc-300">Compile to see preview</p>
-                    <p className="mt-1 text-xs text-zinc-400">Click &quot;Compile PDF&quot; to build vector PDF</p>
-                  </div>
-                )}
-              </div>
-
-              <div className="shrink-0 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3 xl:hidden">
-                <div className="mx-auto flex max-w-lg flex-col gap-2">
-                  <Button
-                    size="sm"
-                    onClick={compilePdf}
-                    disabled={isCompiling}
-                    className="h-11 w-full bg-blue-600 text-white hover:bg-blue-700 font-semibold"
-                  >
-                    {isCompiling ? <LoaderCircle size={16} className="animate-spin" /> : <Play size={16} fill="currentColor" />}
-                    {isCompiling ? 'Compiling…' : pdfUrl ? 'Recompile PDF' : 'Compile PDF'}
-                  </Button>
-                  {pdfUrl && (
-                    <Button variant="outline" size="sm" onClick={downloadPdf} className="h-11 w-full border-zinc-200 dark:border-zinc-800">
-                      <Download size={16} className="mr-2" />
-                      Download PDF
-                    </Button>
-                  )}
-                </div>
-              </div>
+              <p className="border-t border-zinc-800 px-4 py-2 text-xs text-zinc-300">
+                Download the .tex file to compile it in your LaTeX editor. Use Visual mode to export a PDF here.
+              </p>
             </section>
           </>
         ) : (
@@ -513,7 +400,7 @@ export default function ResumeGeneratorClient() {
       </main>
 
       {/* Mobile bottom tabs */}
-      <nav
+      {mode === 'visual' && <nav
         className="flex shrink-0 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 xl:hidden"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         aria-label="Editor panels"
@@ -534,7 +421,7 @@ export default function ResumeGeneratorClient() {
           <Eye size={18} strokeWidth={mobilePanel === 'preview' ? 2.5 : 2} />
           Preview
         </button>
-      </nav>
+      </nav>}
     </div>
   );
 }

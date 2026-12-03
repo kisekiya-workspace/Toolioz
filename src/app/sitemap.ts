@@ -27,6 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { route: '/design', priority: 0.95, freq: 'weekly' as const },
     { route: '/devtools', priority: 0.95, freq: 'weekly' as const },
     { route: '/pdftools', priority: 0.95, freq: 'weekly' as const },
+    { route: '/audiotools', priority: 0.95, freq: 'weekly' as const },
     { route: '/tools', priority: 0.95, freq: 'weekly' as const },
     { route: '/gaming', priority: 0.95, freq: 'weekly' as const },
     { route: '/minecraft', priority: 0.95, freq: 'weekly' as const },

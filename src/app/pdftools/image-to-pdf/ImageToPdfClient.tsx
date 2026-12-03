@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Footer } from '@/components/layout/Footer';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -9,7 +9,6 @@ import {
   Plus,
   X,
   ShieldCheck,
-  Zap,
   Download,
   FileUp,
   Loader2,
@@ -52,6 +51,17 @@ export default function ImageToPdfClient() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [pdfBlobUrl, setPdfBlobUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const previewUrls = useRef(new Set<string>());
+  useEffect(() => {
+    const urls = previewUrls.current;
+    return () => {
+      for (const url of urls) URL.revokeObjectURL(url);
+      urls.clear();
+    };
+  }, []);
+  useEffect(() => () => {
+    if (pdfBlobUrl) URL.revokeObjectURL(pdfBlobUrl);
+  }, [pdfBlobUrl]);
 
   const formatFileSize = (bytes: number) => {
     if (bytes === 0) return '0 Bytes';
@@ -77,6 +87,7 @@ export default function ImageToPdfClient() {
       size: formatFileSize(file.size),
       previewUrl: URL.createObjectURL(file),
     }));
+    for (const item of newItems) previewUrls.current.add(item.previewUrl);
 
     setImages((prev) => [...prev, ...newItems]);
     setErrorMessage(null);
@@ -85,11 +96,13 @@ export default function ImageToPdfClient() {
   };
 
   const removeImage = (id: string) => {
-    setImages((prev) => {
-      const item = prev.find((i) => i.id === id);
-      if (item) URL.revokeObjectURL(item.previewUrl);
-      return prev.filter((i) => i.id !== id);
-    });
+    const item = images.find((image) => image.id === id);
+    if (item) {
+      URL.revokeObjectURL(item.previewUrl);
+      previewUrls.current.delete(item.previewUrl);
+    }
+    setImages((prev) => prev.filter((image) => image.id !== id));
+    setPdfBlobUrl(null);
   };
 
   const convertToPdf = async () => {
@@ -115,15 +128,16 @@ export default function ImageToPdfClient() {
           // Convert WebP / BMP / GIF to PNG via browser Canvas
           const img = document.createElement('img');
           img.src = item.previewUrl;
-          await new Promise((resolve) => {
-            img.onload = resolve;
+          await img.decode().catch(() => {
+            throw new Error(`Could not decode image "${file.name}".`);
           });
 
           const canvas = document.createElement('canvas');
           canvas.width = img.naturalWidth || 800;
           canvas.height = img.naturalHeight || 600;
           const ctx = canvas.getContext('2d');
-          ctx?.drawImage(img, 0, 0);
+          if (!ctx) throw new Error(`Could not create a canvas for "${file.name}".`);
+          ctx.drawImage(img, 0, 0);
 
           const pngBlob = await new Promise<Blob | null>((res) =>
             canvas.toBlob(res, 'image/png')
@@ -176,6 +190,7 @@ export default function ImageToPdfClient() {
           <input
             ref={fileInputRef}
             type="file"
+            disabled={isProcessing}
             accept="image/*"
             multiple
             className="hidden"
@@ -225,6 +240,7 @@ export default function ImageToPdfClient() {
                       onClick={() => removeImage(item.id)}
                       className="absolute right-3 top-3 rounded-full bg-white/90 p-1 text-slate-500 hover:bg-red-50 hover:text-red-600"
                       title="Remove image"
+                      disabled={isProcessing}
                     >
                       <X className="w-4 h-4" />
                     </button>

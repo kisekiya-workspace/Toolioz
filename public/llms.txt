@@ -10,10 +10,13 @@ Local PDF manipulation using pdf-lib and pdfjs-dist. All processing occurs in th
 - [PDF to Image Converter](https://toolioz.com/pdftools/pdf-to-image): Renders each PDF page as a PNG or JPEG in the browser.
 - [Image to PDF Converter](https://toolioz.com/pdftools/image-to-pdf): Combines JPG, PNG, and WebP images into one PDF in the browser.
 - [Split PDF & Extract Pages](https://toolioz.com/pdftools/split-pdf): Extracts selected pages or ranges with pdf-lib. The PDF is not uploaded.
+- [Compress PDF](https://toolioz.com/pdftools/compress-pdf): Make a PDF smaller on your device. Choose lossless compression or reduce embedded image sizes while keeping selectable text sharp.
+- [Rotate PDF](https://toolioz.com/pdftools/rotate-pdf): Rotate every page clockwise, counterclockwise, or 180° and download the PDF from your browser.
+- [Extract PDF Attachments](https://toolioz.com/pdftools/extract-pdf-attachments): Find files attached to the PDF document and download them individually. The PDF stays on your device.
 - [Organize PDF](https://toolioz.com/pdftools/organize-pdf): Reorders, rotates, and removes PDF pages, with the file kept in the browser.
 - [Add PDF Page Numbers](https://toolioz.com/pdftools/add-page-numbers-to-pdf): Adds page numbers with pdf-lib. The PDF is not uploaded.
 - [Watermark PDF](https://toolioz.com/pdftools/watermark-pdf): Draws centered Helvetica text on each page. Size, opacity, and angle can change. The color is fixed, and the PDF is not uploaded.
-- [PDF Metadata Editor](https://toolioz.com/pdftools/pdf-metadata-editor): Reads and writes PDF title, author, subject, keywords, creator, and producer with pdf-lib. The file is not uploaded.
+- [PDF Metadata Editor](https://toolioz.com/pdftools/pdf-metadata-editor): View, edit, or clear standard PDF properties such as title and author in the browser. Embedded XMP and attachments can retain metadata.
 - [PDF to Text](https://toolioz.com/pdftools/pdf-to-text): Extracts selectable text with pdf.js, one block per page. A scanned page returns no text. The PDF is not uploaded.
 - [Bates Numbering PDF](https://toolioz.com/pdftools/bates-numbering-pdf): Stamps a prefix, a zero-padded number, and a suffix in Helvetica on each page. The PDF is not uploaded.
 - [Remove Blank Pages](https://toolioz.com/pdftools/remove-blank-pages): Detects and removes empty or blank pages from a PDF with an adjustable sensitivity slider. Processed 100% in your browser.
@@ -22,8 +25,18 @@ Local PDF manipulation using pdf-lib and pdfjs-dist. All processing occurs in th
 - [Reverse PDF Pages](https://toolioz.com/pdftools/reverse-pdf-pages): Reverses the sequence of pages in a PDF document in one click. 100% private in-browser processing.
 - [Add Blank Pages](https://toolioz.com/pdftools/add-blank-page-after-page): Interleaves an empty blank page after every page of your PDF for double-sided printing or note taking.
 - [2 Pages Per Sheet](https://toolioz.com/pdftools/2-pages-per-sheet): Combines two PDF pages side-by-side onto a single sheet for compact reading and booklet printing.
-- [Flatten PDF](https://toolioz.com/pdftools/flatten-pdf): Flattens interactive form fields and removes annotations to prevent accidental edits or disclosure.
+- [Flatten PDF](https://toolioz.com/pdftools/flatten-pdf): Turns standard interactive form fields into static page content and removes annotations in the browser.
 - [ATS Resume Generator](https://toolioz.com/resume-builder): Create polished resumes with a live LaTeX editor and text-based PDF export.
+
+## Browser Audio Tools
+
+Convert, compress, trim, join, and adjust audio with local file processing.
+
+- [Audio Converter](https://toolioz.com/audiotools/audio-converter): Convert audio to MP3, WAV, AAC, M4A, or Ogg in your browser.
+- [Compress Audio](https://toolioz.com/audiotools/compress-audio): Shrink an audio file to MP3 with a choice of bitrates and a before-and-after size check.
+- [Trim Audio](https://toolioz.com/audiotools/trim-audio): Select a time range, check it against the waveform, and save the clip.
+- [Join Audio](https://toolioz.com/audiotools/join-audio): Arrange clips and combine them into a single audio file in the chosen order.
+- [Normalize Audio](https://toolioz.com/audiotools/normalize-audio): Adjust the whole track to a chosen peak level with headroom below clipping.
 
 ## Developer, Data & Subtitle Utilities
 

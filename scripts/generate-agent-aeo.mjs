@@ -43,6 +43,11 @@ const categoryBuckets = {
     description: 'Local PDF manipulation using pdf-lib and pdfjs-dist. All processing occurs in the browser memory.',
     links: []
   },
+  audiotools: {
+    title: 'Browser Audio Tools',
+    description: 'Convert, compress, trim, join, and adjust audio with local file processing.',
+    links: []
+  },
   devtools: {
     title: 'Developer, Data & Subtitle Utilities',
     description: 'Formatters, encoders, converters (JSON, CSV, KML, GPX, XML, TypeScript), and WebVTT caption utilities.',
@@ -89,6 +94,7 @@ const llmsTxtContent = renderLlmsTxt({
   description: 'Toolioz (https://toolioz.com) is a privacy-first web utility suite. All PDF manipulation, cryptographic hashing, data conversion, and financial calculations run 100% client-side in the user\'s browser using WebAssembly, Web Workers, and HTML5 Canvas. Zero user files, inputs, or personal documents are uploaded to or stored on servers.',
   sections: [
     categoryBuckets.pdftools,
+    categoryBuckets.audiotools,
     categoryBuckets.devtools,
     categoryBuckets.finance,
     categoryBuckets.design,

@@ -23,6 +23,7 @@ const categoryNames = {
   devtools: 'Developer',
   design: 'Design',
   pdftools: 'PDF',
+  audiotools: 'Audio',
   biodata: 'Biodata',
   utility: 'Everyday',
   gaming: 'Gaming',

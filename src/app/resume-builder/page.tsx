@@ -8,7 +8,7 @@ import { Footer } from '@/components/layout/Footer';
 export const metadata: Metadata = buildPageMetadata({
   title: 'ATS Resume Builder',
   description:
-    'Builds an ATS-oriented vector PDF resume from visual templates or LaTeX, with download and no account.',
+    'Build an ATS-oriented vector PDF resume from a visual template, or edit and download LaTeX source.',
   path: '/resume-builder',
   keywords: [
     'resume builder',

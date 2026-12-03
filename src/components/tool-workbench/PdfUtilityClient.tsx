@@ -13,6 +13,7 @@ import {
   Upload,
 } from 'lucide-react';
 import type { NewToolDefinition } from '@/lib/new-tool-catalog';
+import { openPdfRenderTask } from '@/lib/pdf-renderer';
 import {
   ToolWorkbench,
   downloadBlob,
@@ -92,7 +93,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
     creator: '',
     producer: '',
   });
-  const [blankSensitivity, setBlankSensitivity] = useState(99.5);
+  const [blankSensitivity, setBlankSensitivity] = useState(100);
   const [resizeDirection, setResizeDirection] = useState<'letter-to-a4' | 'a4-to-letter'>('letter-to-a4');
 
   async function selectFile(selected?: File) {
@@ -159,13 +160,13 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
     setBusy(true);
     setError('');
     setResult('');
+    let renderTask: Awaited<ReturnType<typeof openPdfRenderTask>> | undefined;
     try {
       if (mode === 'text') {
-        const pdfjs = await import('pdfjs-dist');
-        pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
-        const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() })
-          .promise;
+        renderTask = await openPdfRenderTask(await file.arrayBuffer());
+        const pdf = await renderTask.promise;
         const pageTexts: string[] = [];
+        let hasText = false;
         for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
           const page = await pdf.getPage(pageNumber);
           const content = await page.getTextContent();
@@ -180,40 +181,48 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
             line += item.str;
             previousY = y;
           }
-          pageTexts.push(`--- Page ${pageNumber} ---\n${line.trim()}`);
+          const trimmed = line.trim();
+          if (trimmed) hasText = true;
+          pageTexts.push(`--- Page ${pageNumber} ---\n${trimmed}`);
+          page.cleanup();
         }
         const text = pageTexts.join('\n\n');
         setResult(
-          text ||
+          hasText ? text :
             'No selectable text was found. This may be a scanned PDF; use the OCR Image to Text tool after converting pages to images.'
         );
         return;
       }
 
       if (mode === 'remove-blank-pages') {
-        const pdfjs = await import('pdfjs-dist');
-        if (typeof window !== 'undefined') {
-          pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
-        }
         const pdfData = await file.arrayBuffer();
-        const pdfDoc = await pdfjs.getDocument({ data: pdfData.slice(0) }).promise;
-        const blankPages: number[] = [];
+        renderTask = await openPdfRenderTask(pdfData.slice(0), { stopAtErrors: true });
+        const pdfDoc = await renderTask.promise;
+        const blankPages = new Set<number>();
 
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) throw new Error('Could not create a canvas for blank-page detection.');
 
         for (let i = 1; i <= pdfDoc.numPages; i++) {
           const page = await pdfDoc.getPage(i);
+          const text = await page.getTextContent();
+          if (text.items.some((item) => 'str' in item && item.str.trim()) || (await page.getAnnotations()).length) {
+            page.cleanup();
+            continue;
+          }
           const viewport = page.getViewport({ scale: 0.5 });
           canvas.width = Math.max(1, Math.ceil(viewport.width));
           canvas.height = Math.max(1, Math.ceil(viewport.height));
-          if (!ctx) continue;
+          if (canvas.width > 8192 || canvas.height > 8192 || canvas.width * canvas.height > 16_000_000) {
+            throw new Error(`Page ${i} is too large to check for blank content.`);
+          }
 
           // Crucial: fill with white first because blank pages have transparent background
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-          await page.render({ canvasContext: ctx, viewport, canvas } as any).promise;
+          await page.render({ canvasContext: ctx, viewport, canvas }).promise;
           const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
           const data = imgData.data;
           let whitePixels = 0;
@@ -224,39 +233,34 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
             const b = data[p + 2];
             const a = data[p + 3];
             // Count transparent or white/off-white pixels
-            if (a < 15 || (r > 240 && g > 240 && b > 240)) {
+            if (a === 0 || (r === 255 && g === 255 && b === 255)) {
               whitePixels++;
             }
           }
           const whiteRatio = (whitePixels / totalPixels) * 100;
           if (whiteRatio >= blankSensitivity) {
-            blankPages.push(i);
+            blankPages.add(i);
           }
+          page.cleanup();
         }
 
-        if (blankPages.length === 0) {
-          setResult(`No blank pages detected at ${blankSensitivity}% sensitivity. All ${pdfDoc.numPages} pages contain content.`);
+        if (blankPages.size === 0) {
+          setResult(`No blank pages detected at the ${blankSensitivity}% white-pixel threshold.`);
           return;
         }
-        if (blankPages.length === pdfDoc.numPages) {
+        if (blankPages.size === pdfDoc.numPages) {
           setError('All pages in this PDF were detected as blank! Try increasing the sensitivity threshold or keeping at least one page.');
           return;
         }
 
-        const { PDFDocument } = await import('pdf-lib');
-        const srcDoc = await PDFDocument.load(pdfData);
-        const outDoc = await PDFDocument.create();
-        const keepIndices: number[] = [];
-        for (let idx = 0; idx < pdfDoc.numPages; idx++) {
-          if (!blankPages.includes(idx + 1)) {
-            keepIndices.push(idx);
-          }
+        const { openPdfForEditing, saveEditedPdf } = await import('@/lib/pdf-file');
+        const srcDoc = await openPdfForEditing(file);
+        for (const page of [...blankPages].reverse()) {
+          srcDoc.removePage(page - 1);
         }
-        const copied = await outDoc.copyPages(srcDoc, keepIndices);
-        copied.forEach((p) => outDoc.addPage(p));
-        const bytes = await outDoc.save();
+        const bytes = await saveEditedPdf(srcDoc);
         downloadBlob(bytes, cleanName(file.name, 'blank-removed'), 'application/pdf');
-        setResult(`Removed ${blankPages.length} blank page${blankPages.length === 1 ? '' : 's'} (page ${blankPages.join(', ')}). Downloaded clean document with ${keepIndices.length} pages.`);
+        setResult(`Removed ${blankPages.size} likely blank page${blankPages.size === 1 ? '' : 's'} (page ${[...blankPages].join(', ')}). Review the downloaded copy before sharing it.`);
         return;
       }
 
@@ -293,12 +297,9 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
       }
 
       if (mode === 'split-bookmarks') {
-        const pdfjs = await import('pdfjs-dist');
-        if (typeof window !== 'undefined') {
-          pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
-        }
         const pdfData = await file.arrayBuffer();
-        const pdfDoc = await pdfjs.getDocument({ data: pdfData.slice(0) }).promise;
+        renderTask = await openPdfRenderTask(pdfData.slice(0));
+        const pdfDoc = await renderTask.promise;
         const outline = await pdfDoc.getOutline();
 
         if (!outline || outline.length === 0) {
@@ -306,8 +307,9 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
           return;
         }
 
-        function flattenOutline(items: any[]): any[] {
-          const flat: any[] = [];
+        type Bookmark = NonNullable<typeof outline>[number];
+        function flattenOutline(items: Bookmark[]): Bookmark[] {
+          const flat: Bookmark[] = [];
           for (const it of items) {
             flat.push(it);
             if (it.items && Array.isArray(it.items) && it.items.length) {
@@ -327,7 +329,8 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
           if (Array.isArray(dest)) {
             const pageRef = dest[0];
             try {
-              const pageIndex = await pdfDoc.getPageIndex(pageRef);
+              const pageIndex = typeof pageRef === 'number' ? pageRef : await pdfDoc.getPageIndex(pageRef);
+              if (!Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= pdfDoc.numPages) continue;
               sections.push({
                 title: (item.title || 'Chapter').replace(/[/\\?%*:|"<>]/g, '_').trim(),
                 pageNum: pageIndex + 1,
@@ -347,6 +350,9 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
           if (!uniqueSections.some((u) => u.pageNum === s.pageNum)) {
             uniqueSections.push(s);
           }
+        }
+        if (uniqueSections[0].pageNum > 1) {
+          uniqueSections.unshift({ title: 'Before first bookmark', pageNum: 1 });
         }
 
         const { PDFDocument } = await import('pdf-lib');
@@ -399,7 +405,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
           const [copiedPage] = await outDoc.copyPages(srcDoc, [i]);
           const { width, height } = copiedPage.getSize();
           outDoc.addPage(copiedPage);
-          outDoc.addPage([width, height]);
+          outDoc.addPage([width, height]).setRotation(copiedPage.getRotation());
         }
         const bytes = await outDoc.save();
         downloadBlob(bytes, cleanName(file.name, 'with-blank-pages'), 'application/pdf');
@@ -408,7 +414,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
       }
 
       if (mode === '2-pages-per-sheet') {
-        const { PDFDocument } = await import('pdf-lib');
+        const { PDFDocument, degrees } = await import('pdf-lib');
         const srcDoc = await PDFDocument.load(await file.arrayBuffer());
         const outDoc = await PDFDocument.create();
         const total = srcDoc.getPageCount();
@@ -418,29 +424,24 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
 
         for (let i = 0; i < total; i += 2) {
           const sheet = outDoc.addPage([sheetW, sheetH]);
-          const p1 = srcDoc.getPage(i);
-          if (!p1.node.Contents()) p1.drawText('', { x: 0, y: 0 });
-          const [emb1] = await outDoc.embedPages([p1]);
-          const { width: w1, height: h1 } = p1.getSize();
-          const scale1 = Math.min((halfW - 20) / w1, (sheetH - 20) / h1);
-          sheet.drawPage(emb1, {
-            x: 10 + (halfW - 20 - w1 * scale1) / 2,
-            y: (sheetH - h1 * scale1) / 2,
-            xScale: scale1,
-            yScale: scale1,
-          });
-
-          if (i + 1 < total) {
-            const p2 = srcDoc.getPage(i + 1);
-            if (!p2.node.Contents()) p2.drawText('', { x: 0, y: 0 });
-            const [emb2] = await outDoc.embedPages([p2]);
-            const { width: w2, height: h2 } = p2.getSize();
-            const scale2 = Math.min((halfW - 20) / w2, (sheetH - 20) / h2);
-            sheet.drawPage(emb2, {
-              x: halfW + 10 + (halfW - 20 - w2 * scale2) / 2,
-              y: (sheetH - h2 * scale2) / 2,
-              xScale: scale2,
-              yScale: scale2,
+          for (let slot = 0; slot < 2 && i + slot < total; slot++) {
+            const page = srcDoc.getPage(i + slot);
+            if (!page.node.Contents()) continue;
+            const { x, y, width, height } = page.getCropBox();
+            const rotation = ((page.getRotation().angle % 360) + 360) % 360;
+            const quarterTurn = rotation === 90 || rotation === 270;
+            const visibleWidth = quarterTurn ? height : width;
+            const visibleHeight = quarterTurn ? width : height;
+            const scale = Math.min((halfW - 20) / visibleWidth, (sheetH - 20) / visibleHeight);
+            const embedded = await outDoc.embedPage(page, { left: x, bottom: y, right: x + width, top: y + height });
+            sheet.drawPage(embedded, {
+              x: slot * halfW + (halfW - visibleWidth * scale) / 2
+                + (rotation === 180 ? width * scale : rotation === 270 ? height * scale : 0),
+              y: (sheetH - visibleHeight * scale) / 2
+                + (rotation === 90 ? width * scale : rotation === 180 ? height * scale : 0),
+              rotate: degrees(-rotation),
+              xScale: scale,
+              yScale: scale,
             });
           }
         }
@@ -451,18 +452,19 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
       }
 
       if (mode === 'flatten') {
-        const { PDFDocument } = await import('pdf-lib');
-        const srcDoc = await PDFDocument.load(await file.arrayBuffer());
-        try {
-          srcDoc.getForm().flatten();
-        } catch {}
+        const { openPdfForEditing, saveEditedPdf } = await import('@/lib/pdf-file');
+        const { PDFDict, PDFName } = await import('pdf-lib');
+        const srcDoc = await openPdfForEditing(file);
+        const acroForm = srcDoc.catalog.lookup(PDFName.of('AcroForm'));
+        if (acroForm instanceof PDFDict && acroForm.has(PDFName.of('XFA'))) {
+          throw new Error('XFA forms need a PDF editor that can render their fields. Use a standard AcroForm PDF here.');
+        }
+        srcDoc.getForm().flatten();
         const pages = srcDoc.getPages();
         for (const page of pages) {
-          try {
-            page.node.delete(srcDoc.context.obj('Annots'));
-          } catch {}
+          page.node.delete(PDFName.of('Annots'));
         }
-        const bytes = await srcDoc.save();
+        const bytes = await saveEditedPdf(srcDoc);
         downloadBlob(bytes, cleanName(file.name, 'flattened'), 'application/pdf');
         setResult(`Flattened form fields and stripped annotations on ${pages.length} pages.`);
         return;
@@ -560,6 +562,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
       );
     } finally {
       setBusy(false);
+      await renderTask?.destroy();
     }
   }
 
@@ -876,7 +879,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
                 ))}
               </div>
               <p className="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                Clearing these standard properties updates the catalog metadata without re-encoding binary content.
+                Clearing these standard properties updates the document information. Embedded XMP, attachments, and visible content can still contain the same information.
               </p>
             </div>
           )}
@@ -923,20 +926,20 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
                   Blank Sensitivity Threshold: {blankSensitivity}%
                 </label>
                 <span className="text-xs text-zinc-500 font-mono">
-                  {blankSensitivity >= 99.8 ? 'Strict (only pure white)' : blankSensitivity >= 99.0 ? 'Recommended (standard)' : 'Aggressive (catches shadows & scanner specks)'}
+                  {blankSensitivity >= 99.8 ? 'Strict' : blankSensitivity >= 99.0 ? 'Standard' : 'Allows more scanner specks'}
                 </span>
               </div>
               <input
                 type="range"
                 min="92.0"
-                max="99.9"
+                max="100"
                 step="0.1"
                 className="w-full accent-blue-600 cursor-pointer"
                 value={blankSensitivity}
                 onChange={(e) => setBlankSensitivity(Number(e.target.value))}
               />
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Pages with higher than {blankSensitivity}% white pixels will be automatically removed.
+                Pages with selectable text or annotations are retained. Other pages at or above {blankSensitivity}% white pixels are removed from the downloaded copy. Review the result for faint marks and scanned content.
               </p>
             </div>
           )}

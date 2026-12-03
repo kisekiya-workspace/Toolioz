@@ -2,12 +2,13 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, CheckCircle2, Download, FileJson, FileText, Loader2, ShieldCheck, Upload } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Download, FileJson, FileText, Loader2, Upload } from 'lucide-react';
 import { jsPDF } from 'jspdf';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/badge';
 import { Footer } from '@/components/layout/Footer';
+import { withRenderedPdf } from '@/lib/pdf-renderer';
 import { form16ToComputation, parseForm16Text, parseIncomeJson, type NormalizedForm16, type TaxComputation } from '@/lib/tax-document-parser';
 
 type Mode = 'income' | 'pdf' | 'form16';
@@ -65,18 +66,18 @@ export default function TaxDocumentClient({ mode }: { mode: Mode }) {
     try {
       if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
         if (mode !== 'form16') throw new Error('This tool expects an ITR JSON file. Use Form 16 to JSON for a Form 16 PDF.');
-        const pdfjs = await import('pdfjs-dist');
-        pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
-        const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
-        if (pdf.numPages > 20) throw new Error('Form 16 extraction supports up to 20 pages.');
-        const pages: string[] = [];
-        for (let number = 1; number <= pdf.numPages; number += 1) {
-          const page = await pdf.getPage(number);
-          const content = await page.getTextContent();
-          pages.push(content.items.map(item => 'str' in item ? item.str : '').join('\n'));
-          page.cleanup();
-        }
-        setText(pages.join('\n'));
+        const extracted = await withRenderedPdf(await file.arrayBuffer(), async (pdf) => {
+          if (pdf.numPages > 20) throw new Error('Form 16 extraction supports up to 20 pages.');
+          const pages: string[] = [];
+          for (let number = 1; number <= pdf.numPages; number += 1) {
+            const page = await pdf.getPage(number);
+            const content = await page.getTextContent();
+            pages.push(content.items.map(item => 'str' in item ? item.str : '').join('\n'));
+            page.cleanup();
+          }
+          return pages.join('\n');
+        });
+        setText(extracted);
       } else setText(await file.text());
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'The file could not be read.'); }
     finally { setIsReading(false); }

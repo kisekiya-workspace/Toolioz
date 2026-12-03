@@ -25,6 +25,7 @@ const PRIMARY_NAV = [
   { name: 'DevTools', href: '/devtools' },
   { name: 'Design', href: '/design' },
   { name: 'PDF', href: '/pdftools' },
+  { name: 'Audio', href: '/audiotools' },
   { name: 'Gaming', href: '/gaming' },
   { name: 'Makers', href: '/makers' },
   { name: 'Biodata', href: '/biodata' },

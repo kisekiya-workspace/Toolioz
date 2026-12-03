@@ -407,6 +407,33 @@
 
 ---
 
+### Compress PDF
+- **Canonical URL**: https://toolioz.com/pdftools/compress-pdf
+- **Markdown Endpoint**: https://toolioz.com/pdftools/compress-pdf.md
+- **Category**: pdftools
+- **Description**: Make a PDF smaller on your device. Choose lossless compression or reduce embedded image sizes while keeping selectable text sharp.
+- **Processing Mode**: 100% Client-Side In-Browser
+
+---
+
+### Rotate PDF
+- **Canonical URL**: https://toolioz.com/pdftools/rotate-pdf
+- **Markdown Endpoint**: https://toolioz.com/pdftools/rotate-pdf.md
+- **Category**: pdftools
+- **Description**: Rotate every page clockwise, counterclockwise, or 180° and download the PDF from your browser.
+- **Processing Mode**: 100% Client-Side In-Browser
+
+---
+
+### Extract PDF Attachments
+- **Canonical URL**: https://toolioz.com/pdftools/extract-pdf-attachments
+- **Markdown Endpoint**: https://toolioz.com/pdftools/extract-pdf-attachments.md
+- **Category**: pdftools
+- **Description**: Find files attached to the PDF document and download them individually. The PDF stays on your device.
+- **Processing Mode**: 100% Client-Side In-Browser
+
+---
+
 ### Organize PDF
 - **Canonical URL**: https://toolioz.com/pdftools/organize-pdf
 - **Markdown Endpoint**: https://toolioz.com/pdftools/organize-pdf.md
@@ -438,7 +465,7 @@
 - **Canonical URL**: https://toolioz.com/pdftools/pdf-metadata-editor
 - **Markdown Endpoint**: https://toolioz.com/pdftools/pdf-metadata-editor.md
 - **Category**: pdftools
-- **Description**: Reads and writes PDF title, author, subject, keywords, creator, and producer with pdf-lib. The file is not uploaded.
+- **Description**: View, edit, or clear standard PDF properties such as title and author in the browser. Embedded XMP and attachments can retain metadata.
 - **Processing Mode**: 100% Client-Side In-Browser
 
 ---
@@ -470,12 +497,12 @@
 
 **Usage Steps**:
 1. Choose a PDF file.
-2. Set the blank sensitivity slider (default 99.5% white).
-3. Process and download the document with empty pages removed.
+2. Set the white-pixel threshold. Pages with selectable text or annotations are kept.
+3. Download the copy and check the pages listed as removed.
 
-**Practical Example**: Automatically strip blank separator sheets from scanned contracts or multi-page invoices.
+**Practical Example**: Remove blank separator sheets from a scanned document.
 
-**Constraints / Limitations**: Very light watermarks or scanned page shadows may require lowering the sensitivity threshold to be detected as blank.
+**Constraints / Limitations**: Scans can contain faint marks or page numbers that the threshold misses. Keep the original and check the downloaded copy.
 
 ---
 
@@ -546,8 +573,98 @@
 - **Canonical URL**: https://toolioz.com/pdftools/flatten-pdf
 - **Markdown Endpoint**: https://toolioz.com/pdftools/flatten-pdf.md
 - **Category**: pdftools
-- **Description**: Flattens interactive form fields and removes annotations to prevent accidental edits or disclosure.
+- **Description**: Turns standard interactive form fields into static page content and removes annotations in the browser.
 - **Processing Mode**: 100% Client-Side In-Browser
+
+---
+
+### Audio Converter
+- **Canonical URL**: https://toolioz.com/audiotools/audio-converter
+- **Markdown Endpoint**: https://toolioz.com/audiotools/audio-converter.md
+- **Category**: audiotools
+- **Description**: Convert audio to MP3, WAV, AAC, M4A, or Ogg in your browser.
+- **Processing Mode**: 100% Client-Side In-Browser
+
+**Usage Steps**:
+1. Choose an audio file.
+2. Choose the output format and export.
+3. Listen to the result before downloading.
+
+**Practical Example**: Convert a recording to MP3 for sharing or WAV for editing.
+
+**Constraints / Limitations**: Input decoding and Ogg encoding depend on browser support. WAV is larger than compressed formats and uses 24-bit PCM.
+
+---
+
+### Compress Audio
+- **Canonical URL**: https://toolioz.com/audiotools/compress-audio
+- **Markdown Endpoint**: https://toolioz.com/audiotools/compress-audio.md
+- **Category**: audiotools
+- **Description**: Shrink an audio file to MP3 with a choice of bitrates and a before-and-after size check.
+- **Processing Mode**: 100% Client-Side In-Browser
+
+**Usage Steps**:
+1. Choose an audio file.
+2. Start at 192 kbps and try a lower bitrate if you need more savings.
+3. Compare the sizes and listen before downloading.
+
+**Practical Example**: Shrink a WAV recording to an MP3 for easier sharing.
+
+**Constraints / Limitations**: Lower bitrates change the audio. If the new MP3 is as large as the input or larger, the original is offered for download.
+
+---
+
+### Trim Audio
+- **Canonical URL**: https://toolioz.com/audiotools/trim-audio
+- **Markdown Endpoint**: https://toolioz.com/audiotools/trim-audio.md
+- **Category**: audiotools
+- **Description**: Select a time range, check it against the waveform, and save the clip.
+- **Processing Mode**: 100% Client-Side In-Browser
+
+**Usage Steps**:
+1. Choose an audio file and wait for the waveform.
+2. Set the start and end in seconds.
+3. Export the clip and check both cut points.
+
+**Practical Example**: Set 12.5 and 27 to extract 14.5 seconds.
+
+**Constraints / Limitations**: WAV preserves the decoded audio to 24-bit precision. MP3 applies a lossy encode.
+
+---
+
+### Join Audio
+- **Canonical URL**: https://toolioz.com/audiotools/join-audio
+- **Markdown Endpoint**: https://toolioz.com/audiotools/join-audio.md
+- **Category**: audiotools
+- **Description**: Arrange clips and combine them into a single audio file in the chosen order.
+- **Processing Mode**: 100% Client-Side In-Browser
+
+**Usage Steps**:
+1. Add two or more audio files.
+2. Use the arrow buttons to arrange the clips.
+3. Export and listen to the transitions.
+
+**Practical Example**: Place an intro before an interview and credits after it.
+
+**Constraints / Limitations**: Clips are concatenated without crossfades. Output is stereo at 48 kHz.
+
+---
+
+### Normalize Audio
+- **Canonical URL**: https://toolioz.com/audiotools/normalize-audio
+- **Markdown Endpoint**: https://toolioz.com/audiotools/normalize-audio.md
+- **Category**: audiotools
+- **Description**: Adjust the whole track to a chosen peak level with headroom below clipping.
+- **Processing Mode**: 100% Client-Side In-Browser
+
+**Usage Steps**:
+1. Choose an audio file.
+2. Pick a target sample peak, such as −1 dBFS.
+3. Preview the adjusted audio and download it.
+
+**Practical Example**: Raise a quiet recording while leaving headroom below digital full scale.
+
+**Constraints / Limitations**: Peak normalization applies one gain across the whole track. It does not equalize perceived loudness or repair distortion already present.
 
 ---
 

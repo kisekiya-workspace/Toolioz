@@ -31,6 +31,7 @@ import {
   Sparkles,
   Pencil,
   Scissors,
+  AudioLines,
   RotateCcw,
   BadgePercent,
   GraduationCap,
@@ -50,12 +51,13 @@ import {
   type LucideIcon
 } from 'lucide-react';
 import { NEW_DEV_TOOLS, NEW_PDF_TOOLS } from '@/lib/new-tool-catalog';
+import { AUDIO_TOOLS } from '@/lib/audio-tool-catalog';
 import { ADSENSE_INDEX_TOOL_IDS, ADSENSE_NOINDEX_HOWTO_SLUGS } from '@/lib/adsense-catalog';
 import { TOOLS as LEGACY_TOOLS } from '@/data/sociials-tools';
 import { canonicalToolPath, CHANGING_RULES_NOINDEX_PATHS, PAUSED_TOOL_PATHS, TOOL_ALIASES, WITHHELD_TOOL_PATHS } from '@/lib/tool-routes';
 import { MAKERS_TOOLS } from '@/lib/makers-catalog';
 
-export type Category = 'finance' | 'devtools' | 'design' | 'pdftools' | 'biodata' | 'utility' | 'gaming' | 'makers';
+export type Category = 'finance' | 'devtools' | 'design' | 'pdftools' | 'audiotools' | 'biodata' | 'utility' | 'gaming' | 'makers';
 
 export interface Tool {
   id: string;
@@ -565,7 +567,11 @@ export const TOOLS: Tool[] = [
     href: tool.path,
     color: '#0f766e',
     category: 'pdftools' as const,
-    isTrending: ['organize', 'page-numbers', 'text'].includes(tool.mode),
+    isTrending: ['compress', 'organize', 'page-numbers', 'text'].includes(tool.mode),
+  })),
+  ...AUDIO_TOOLS.map((tool) => ({
+    id: tool.slug, title: tool.shortTitle, desc: tool.description, icon: AudioLines,
+    href: tool.path, color: '#0f766e', category: 'audiotools' as const,
   })),
   ...NEW_DEV_TOOLS.map((tool) => ({
     id: tool.slug,
@@ -707,7 +713,7 @@ function normalizePath(pathname: string): string {
 
 function isToolPagePath(path: string): boolean {
   if (path === '/biodata' || path === '/resume-builder') return true;
-  return /^\/(finance|devtools|design|pdftools|biodata|minecraft|gaming|pokemon|dnd|craft|kitchen|maker|home|music|electronics|converters)\/.+/.test(path) && !path.includes('/blog/');
+  return /^\/(finance|devtools|design|pdftools|audiotools|biodata|minecraft|gaming|pokemon|dnd|craft|kitchen|maker|home|music|electronics|converters)\/.+/.test(path) && !path.includes('/blog/');
 }
 
 /** Compatibility helper for ad components; catalog restoration does not enable ads. */
@@ -761,6 +767,13 @@ export const CATEGORIES = [
     desc: 'Merge, split, and convert PDFs in the browser. Resume export is a separate page.',
     color: '#ef4444',
     icon: FileText
+  },
+  {
+    id: 'audiotools',
+    title: 'Audio Tools',
+    desc: 'Convert, compress, trim, join, and normalize audio in the browser.',
+    color: '#0f766e',
+    icon: AudioLines,
   },
   {
     id: 'utility',

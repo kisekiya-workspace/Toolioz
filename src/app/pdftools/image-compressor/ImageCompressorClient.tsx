@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Footer } from '@/components/layout/Footer';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { Upload, ImageIcon, Download, Zap, ShieldCheck, Settings, Info, Loader2, ArrowRight } from 'lucide-react';
+import { Upload, ImageIcon, Download, Zap, ShieldCheck, Settings, Info, Loader2 } from 'lucide-react';
 import { SEOSection } from '@/components/ui/SEOSection';
 import { RelatedTools } from '@/components/ui/RelatedTools';
 import { FAQSchema } from '@/components/ui/FAQSchema';
@@ -42,6 +42,10 @@ export default function ImageCompressorClient() {
   const [compressedSize, setCompressedSize] = useState<number>(0);
   const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
   const [appliedScale, setAppliedScale] = useState<number>(1);
+  const [notice, setNotice] = useState('');
+  useEffect(() => () => {
+    if (compressedUrl) URL.revokeObjectURL(compressedUrl);
+  }, [compressedUrl]);
 
   // Persistence
   useEffect(() => {
@@ -76,18 +80,25 @@ export default function ImageCompressorClient() {
       setFile(e.target.files[0]);
       setCompressedUrl('');
       setCompressedSize(0);
+      setNotice('');
     }
   };
 
   const getCompressedBlob = async (img: HTMLImageElement, q: number, scale: number = 1): Promise<Blob> => {
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
       const canvas = document.createElement('canvas');
-      canvas.width = img.width * scale;
-      canvas.height = img.height * scale;
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
       const ctx = canvas.getContext('2d');
-      ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+      if (!ctx) {
+        reject(new Error('Could not create an image canvas.'));
+        return;
+      }
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       canvas.toBlob((blob) => {
+        canvas.width = canvas.height = 0;
         if (blob) resolve(blob);
+        else reject(new Error('The browser could not encode this image.'));
       }, 'image/jpeg', q);
     });
   };
@@ -95,11 +106,14 @@ export default function ImageCompressorClient() {
   const compressImage = async () => {
     if (!file) return;
     setIsProcessing(true);
+    setCompressedUrl('');
+    setCompressedSize(0);
+    setNotice('');
 
     try {
       const img = new Image();
       img.src = originalUrl;
-      await new Promise((resolve) => img.onload = resolve);
+      await img.decode();
 
       let finalBlob: Blob;
       let currentScale = 1;
@@ -113,7 +127,6 @@ export default function ImageCompressorClient() {
         if (targetBytes < file.size * 0.02) currentScale = 0.3; // Extreme
         
         let lastBlob: Blob | null = null;
-        let bestQ = 0.1;
 
         // Nested iteration for better convergence
         for (let s = currentScale; s >= 0.1; s -= 0.1) {
@@ -126,7 +139,6 @@ export default function ImageCompressorClient() {
             if (blob.size <= targetBytes) {
               lastBlob = blob;
               minQ = midQ;
-              bestQ = midQ;
             } else {
               maxQ = midQ;
             }
@@ -134,7 +146,9 @@ export default function ImageCompressorClient() {
           if (lastBlob) break; // Found a working scale/quality
         }
         
-        finalBlob = lastBlob || await getCompressedBlob(img, 0.05, 0.1);
+        if (!lastBlob) currentScale = 0.1;
+        finalBlob = lastBlob || await getCompressedBlob(img, 0.05, currentScale);
+        if (finalBlob.size > targetBytes) setNotice('The JPEG is still above your target size.');
         setAppliedScale(currentScale);
       } else {
         // Simple quality based compression
@@ -142,12 +156,15 @@ export default function ImageCompressorClient() {
         setAppliedScale(1);
       }
 
+      if (finalBlob.size >= file.size) {
+        setNotice('The JPEG would be at least as large as your original. Keep the original image.');
+        return;
+      }
       setCompressedSize(finalBlob.size);
       const url = URL.createObjectURL(finalBlob);
       setCompressedUrl(url);
-    } catch (error) {
-      console.error('Image compression failed:', error);
-      alert('Failed to compress image. Please try again.');
+    } catch {
+      setNotice('Could not decode or compress this image. Try a smaller JPEG, PNG, or WebP.');
     } finally {
       setIsProcessing(false);
     }
@@ -204,7 +221,12 @@ export default function ImageCompressorClient() {
                           <span className="block text-[0.75rem] text-[var(--text-secondary)]">{formatSize(file.size)}</span>
                         </div>
                       </div>
-                      <Button variant="outline" size="sm" onClick={() => setFile(null)}>Change</Button>
+                      <Button variant="outline" size="sm" disabled={isProcessing} onClick={() => {
+                        setFile(null);
+                        setCompressedUrl('');
+                        setCompressedSize(0);
+                        setNotice('');
+                      }}>Change</Button>
                     </div>
 
                     <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] p-6">
@@ -241,7 +263,7 @@ export default function ImageCompressorClient() {
                             className="w-full rounded-[10px] border border-border bg-background px-3 py-3 text-foreground"
                           />
                           <p className="mt-1.5 text-xs text-muted-foreground">
-                            A target size overrides the quality setting until the file is at or under that size.
+                            A target size adjusts quality and image dimensions. Some targets may be too small.
                           </p>
                         </div>
                       </div>
@@ -255,6 +277,7 @@ export default function ImageCompressorClient() {
                     >
                       {isProcessing ? <Loader2 className="mr-2 animate-spin" /> : 'Compress Image Now'}
                     </Button>
+                    {notice && <p role="status" className="mt-3 text-sm text-muted-foreground">{notice}</p>}
                   </div>
                 )}
               </Card>

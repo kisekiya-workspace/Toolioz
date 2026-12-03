@@ -1,19 +1,16 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Footer } from '@/components/layout/Footer';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import {
-  FileText,
   ShieldCheck,
-  Zap,
   Download,
   FileUp,
   Loader2,
   Scissors,
-  CheckCircle2,
 } from 'lucide-react';
 import { SEOSection } from '@/components/ui/SEOSection';
 import { FAQSchema } from '@/components/ui/FAQSchema';
@@ -46,6 +43,9 @@ export default function SplitPdfClient() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [splitPdfBlobUrl, setSplitPdfBlobUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => () => {
+    if (splitPdfBlobUrl) URL.revokeObjectURL(splitPdfBlobUrl);
+  }, [splitPdfBlobUrl]);
 
   const formatFileSize = (bytes: number) => {
     if (bytes === 0) return '0 Bytes';
@@ -58,12 +58,18 @@ export default function SplitPdfClient() {
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const selectedFile = e.target.files[0];
+      e.target.value = '';
       if (!selectedFile.name.toLowerCase().endsWith('.pdf')) {
         setErrorMessage('Please select a valid PDF file.');
         return;
       }
+      if (!selectedFile.size || selectedFile.size > 200_000_000) {
+        setErrorMessage('Choose a non-empty PDF up to 200 MB.');
+        return;
+      }
 
-      setFile(selectedFile);
+      setIsProcessing(true);
+      setTotalPages(null);
       setErrorMessage(null);
       setSplitPdfBlobUrl(null);
 
@@ -71,47 +77,40 @@ export default function SplitPdfClient() {
         const arrayBuffer = await selectedFile.arrayBuffer();
         const pdfDoc = await PDFDocument.load(arrayBuffer, { updateMetadata: false });
         const count = pdfDoc.getPageCount();
+        if (!count) throw new Error('This PDF contains no pages.');
+        setFile(selectedFile);
         setTotalPages(count);
         setPageRange(`1-${count}`);
-      } catch (err) {
+      } catch {
+        setFile(null);
         setErrorMessage('Could not load PDF file. Please ensure it is not password-protected.');
+      } finally {
+        setIsProcessing(false);
       }
     }
   };
 
-  const parsePageRange = (rangeStr: string, max: number): number[] => {
+  const parsePageRange = (rangeStr: string, max: number): number[] | null => {
     const indices = new Set<number>();
     const parts = rangeStr.split(',');
 
     for (const part of parts) {
-      const trimmed = part.trim();
-      if (!trimmed) continue;
-
-      if (trimmed.includes('-')) {
-        const [startStr, endStr] = trimmed.split('-');
-        const start = parseInt(startStr, 10);
-        const end = parseInt(endStr, 10);
-        if (!isNaN(start) && !isNaN(end)) {
-          for (let p = Math.max(1, start); p <= Math.min(max, end); p++) {
-            indices.add(p - 1);
-          }
-        }
-      } else {
-        const p = parseInt(trimmed, 10);
-        if (!isNaN(p) && p >= 1 && p <= max) {
-          indices.add(p - 1);
-        }
-      }
+      const match = /^(\d+)(?:\s*-\s*(\d+))?$/.exec(part.trim());
+      if (!match) return null;
+      const start = Number(match[1]);
+      const end = Number(match[2] ?? match[1]);
+      if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 1 || end > max || end < start) return null;
+      for (let page = start; page <= end; page++) indices.add(page - 1);
     }
 
     return Array.from(indices).sort((a, b) => a - b);
   };
 
   const handleSplit = async () => {
-    if (!file || !totalPages) return;
+    if (!file || !totalPages || isProcessing) return;
 
     const pageIndices = parsePageRange(pageRange, totalPages);
-    if (pageIndices.length === 0) {
+    if (!pageIndices?.length) {
       setErrorMessage('Please enter a valid page range within 1 to ' + totalPages);
       return;
     }
@@ -161,6 +160,7 @@ export default function SplitPdfClient() {
             ref={fileInputRef}
             type="file"
             accept="application/pdf"
+            disabled={isProcessing}
             className="hidden"
             onChange={handleFileSelect}
           />
@@ -173,7 +173,7 @@ export default function SplitPdfClient() {
               <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-200 bg-cyan-100 text-cyan-700">
                 <FileUp className="w-7 h-7" />
               </div>
-              <p className="mb-1 text-lg font-bold text-slate-900">Click to select PDF document</p>
+              <p className="mb-1 text-lg font-bold text-slate-900">{isProcessing ? 'Reading PDF…' : 'Click to select PDF document'}</p>
               <p className="text-xs text-slate-400">Select any PDF file up to 200MB</p>
             </div>
           ) : (
@@ -191,10 +191,12 @@ export default function SplitPdfClient() {
                   </div>
                 </div>
                 <Button
+                  disabled={isProcessing}
                   onClick={() => {
                     setFile(null);
                     setTotalPages(null);
                     setSplitPdfBlobUrl(null);
+                    setErrorMessage(null);
                   }}
                   variant="outline"
                   className="border-cyan-200 text-xs text-slate-500 hover:bg-cyan-100 hover:text-cyan-800"
@@ -209,7 +211,12 @@ export default function SplitPdfClient() {
                 </label>
                 <Input
                   value={pageRange}
-                  onChange={(e) => setPageRange(e.target.value)}
+                  disabled={isProcessing}
+                  onChange={(e) => {
+                    setPageRange(e.target.value);
+                    setSplitPdfBlobUrl(null);
+                    setErrorMessage(null);
+                  }}
                   placeholder="e.g. 1-3, 5, 8-10"
                   className="border-cyan-200 bg-white font-mono text-slate-900"
                 />
@@ -217,12 +224,6 @@ export default function SplitPdfClient() {
                   Format: Individual pages separated by commas or ranges with hyphens (e.g. 1-4, 7, 10-12).
                 </p>
               </div>
-
-              {errorMessage && (
-                <div className="p-4 rounded-xl bg-red-950/80 border border-red-800 text-red-300 text-sm font-semibold">
-                  {errorMessage}
-                </div>
-              )}
 
               <Button
                 onClick={handleSplit}
@@ -243,6 +244,7 @@ export default function SplitPdfClient() {
               </Button>
             </div>
           )}
+          {errorMessage && <p role="alert" className="mt-4 text-sm font-semibold text-red-700">{errorMessage}</p>}
 
           {splitPdfBlobUrl && (
             <div className="mt-8 p-6 rounded-2xl bg-cyan-950/60 border border-cyan-500/40 text-center">

@@ -25,11 +25,14 @@ export function ToolWorkbench({
   tool: NewToolDefinition;
   children: ReactNode;
 }) {
-  const home = tool.group === 'pdf' ? '/pdftools' : tool.group === 'image' ? '/design' : '/devtools';
+  const category = tool.group === 'audio' ? 'audiotools' : tool.group === 'pdf' ? 'pdftools' : tool.group === 'image' ? 'design' : 'devtools';
+  const home = `/${category}`;
   const guide = WORKBENCH_GUIDES[tool.mode];
-  const related = PUBLIC_TOOLS.filter(item => item.href !== tool.path && item.category === (tool.group === 'pdf' ? 'pdftools' : tool.group === 'image' ? 'design' : 'devtools')).slice(0, 3);
+  const related = PUBLIC_TOOLS.filter(item => item.href !== tool.path && item.category === category).slice(0, 3);
   const groupLabel =
-    tool.group === 'pdf'
+    tool.group === 'audio'
+      ? 'Audio Tools'
+      : tool.group === 'pdf'
       ? 'PDF Utilities'
       : tool.group === 'seo'
       ? 'SEO Utilities'

@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "prebuild": "node scripts/prepare-pdf-renderer.mjs",
+    "predev": "node scripts/prepare-pdf-renderer.mjs",
     "build": "next build --webpack && node scripts/normalize-static-export.mjs && node scripts/generate-agent-aeo.mjs",
     "dev": "next dev",
     "start": "next start",
@@ -15,8 +17,8 @@
   "dependencies": {
     "@dualmark/converters": "^0.11.0",
     "@dualmark/core": "^0.11.0",
-    "@ffmpeg/ffmpeg": "^0.12.15",
-    "@ffmpeg/util": "^0.12.2",
+    "@mediabunny/aac-encoder": "^1.66.5",
+    "@mediabunny/mp3-encoder": "^1.66.5",
     "@opennextjs/cloudflare": "^1.19.1",
     "@radix-ui/react-accordion": "^1.2.20",
     "@radix-ui/react-checkbox": "^1.3.11",
@@ -54,6 +56,7 @@
     "jspdf": "^4.2.1",
     "jwt-decode": "^4.0.0",
     "lucide-react": "^0.577.0",
+    "mediabunny": "^1.66.5",
     "next": "16.2.6",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^5.6.205",

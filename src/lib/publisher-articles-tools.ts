@@ -233,7 +233,7 @@ export const publisherArticlesTools: PublisherArticle[] = [
       {
         heading: 'Order, size, and privacy',
         paragraphs: [
-          'Drop files in the sequence you want the output to read. A 200-page merge of scanned images will be large. If a portal cap is 2 MB, compress the result in a dedicated PDF compressor. Toolioz does not publish one. When the page is labelled local processing, file bytes are not uploaded to Toolioz. Analytics requests for the website still occur.',
+          'Drop files in the sequence you want the output to read. A 200-page merge of scanned images can be large. If a portal cap is 2 MB, open Compress PDF from the PDF tools directory, then compare the result against the cap. The document bytes stay in your browser.',
           'Need only some pages of a statement? Merge is the wrong job; extract a range in a desktop reader first. Form fields and some annotations can behave oddly after merge. Digital signatures on source files generally become invalid after any rewrite.',
         ],
       },
