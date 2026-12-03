@@ -1,0 +1,9 @@
+Browser LaTeX compilation uses glyphtex-engine 0.1.7, Copyright 2026 Kanak Kholwal,
+with its bundled Tectonic XeTeX engine, TeX format, packages and fonts.
+
+Package with wrapper license, source, bundle manifests and engine files:
+https://registry.npmjs.org/glyphtex-engine/-/glyphtex-engine-0.1.7.tgz
+Source, engine build configuration and package notices:
+https://github.com/kanakkholwal/glyphtex
+Tectonic source:
+https://github.com/tectonic-typesetting/tectonic

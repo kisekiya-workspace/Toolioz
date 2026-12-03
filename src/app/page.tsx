@@ -1,7 +1,7 @@
 import React from 'react';
 import { JSONLD } from '@/components/ui/JSONLD';
 import PortalClient from './PortalClient';
-import { buildItemListJsonLd, buildPageMetadata, buildWebsiteJsonLd, allToolItems } from '@/lib/seo';
+import { buildItemListJsonLd, buildPageMetadata, allToolItems } from '@/lib/seo';
 
 export const metadata = buildPageMetadata({
   title: 'Free Finance Calculators, Developer & PDF Tools',
@@ -64,7 +64,6 @@ const homeFaqJsonLd = {
 export default function Home() {
   return (
     <>
-      <JSONLD data={buildWebsiteJsonLd()} />
       <JSONLD
         data={buildItemListJsonLd({
           name: 'Toolioz free online tools',

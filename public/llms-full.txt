@@ -479,6 +479,24 @@
 
 ---
 
+### PDF to Word
+- **Canonical URL**: https://toolioz.com/pdftools/pdf-to-word
+- **Markdown Endpoint**: https://toolioz.com/pdftools/pdf-to-word.md
+- **Category**: pdftools
+- **Description**: Convert a PDF to a Word (.docx) file in your browser. Rebuild editable paragraphs or keep each page as an image.
+- **Processing Mode**: 100% Client-Side In-Browser
+
+**Usage Steps**:
+1. Choose a PDF.
+2. Choose Editable layout for positioning, Editable text for flowing paragraphs, or Page images for a visual copy.
+3. Download the .docx and review it in Word.
+
+**Practical Example**: Use Editable layout for a report with images or columns that need to stay in place. Use Editable text to rewrite the report as flowing paragraphs.
+
+**Constraints / Limitations**: Editable layout keeps solid text colors in editable boxes over a fixed artwork layer. Fonts can differ. Scans and pages with complex text paint may use a full-page image. Page images preserves the design without editable text.
+
+---
+
 ### Bates Numbering PDF
 - **Canonical URL**: https://toolioz.com/pdftools/bates-numbering-pdf
 - **Markdown Endpoint**: https://toolioz.com/pdftools/bates-numbering-pdf.md
@@ -1604,11 +1622,11 @@
 
 ---
 
-### ATS Resume Generator
+### ATS Resume Builder
 - **Canonical URL**: https://toolioz.com/resume-builder
 - **Markdown Endpoint**: https://toolioz.com/resume-builder.md
-- **Category**: pdftools
-- **Description**: Create polished resumes with a live LaTeX editor and text-based PDF export.
+- **Category**: utility
+- **Description**: Build a selectable, single-column resume PDF and check the extracted text in your browser.
 - **Processing Mode**: 100% Client-Side In-Browser
 
 ---

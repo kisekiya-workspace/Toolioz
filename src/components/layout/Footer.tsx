@@ -1,10 +1,14 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import NextLink from 'next/link';
 import Image from 'next/image';
-import { ArrowUpRight, ShieldCheck, Mail, Sparkles, Terminal, FileText, Calculator, Gamepad2, Hammer } from 'lucide-react';
+import { ShieldCheck, Mail, Sparkles, Terminal, FileText, Calculator, Gamepad2, Hammer } from 'lucide-react';
 import { ToolPublisherArticle } from '@/components/content/ToolPublisherArticle';
+
+function Link(props: React.ComponentProps<typeof NextLink>) {
+  return <NextLink prefetch={false} {...props} />;
+}
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -135,14 +139,14 @@ export function Footer() {
             <Link href="/pdftools/pdf-to-image" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
               PDF to Images
             </Link>
+            <Link href="/pdftools/pdf-to-word" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
+              PDF to Word
+            </Link>
             <Link href="/design/background-remover" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
               Background remover
             </Link>
             <Link href="/biodata" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
               Marriage Biodata Studio
-            </Link>
-            <Link href="/resume-builder" className="inline-flex items-center gap-1 text-xs font-medium text-[#0072F5]">
-              ATS Resume Builder <ArrowUpRight size={11} />
             </Link>
           </div>
 
@@ -235,6 +239,9 @@ export function Footer() {
             </Link>
             <Link href="/terms" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
               Terms of Service
+            </Link>
+            <Link href="/third-party-licenses" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
+              Third-Party Licenses
             </Link>
             <Link href="/contact" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
               Contact & Feedback

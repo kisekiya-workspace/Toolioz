@@ -32,7 +32,22 @@ import {
   Pencil,
   Scissors,
   AudioLines,
+  ArrowDownUp,
+  Bookmark,
+  Columns2,
+  Droplet,
+  FilePenLine,
+  FilePlus,
+  FileX,
+  Layers2,
+  Layers3,
+  ListOrdered,
+  Minimize2,
+  Paperclip,
   RotateCcw,
+  Scaling,
+  Stamp,
+  Text,
   BadgePercent,
   GraduationCap,
   Trophy,
@@ -69,6 +84,26 @@ export interface Tool {
   category: Category;
   isTrending?: boolean;
 }
+
+const PDF_TOOL_APPEARANCE = {
+  compress: { icon: Minimize2, color: '#e11d48' },
+  rotate: { icon: RotateCcw, color: '#0e7490' },
+  attachments: { icon: Paperclip, color: '#a855f7' },
+  organize: { icon: Layers3, color: '#d97706' },
+  'page-numbers': { icon: ListOrdered, color: '#2563eb' },
+  watermark: { icon: Droplet, color: '#0891b2' },
+  metadata: { icon: FileSearch, color: '#7c3aed' },
+  text: { icon: Text, color: '#059669' },
+  'pdf-to-word': { icon: FilePenLine, color: '#4f46e5' },
+  bates: { icon: Stamp, color: '#db2777' },
+  'remove-blank-pages': { icon: FileX, color: '#ea580c' },
+  'letter-to-a4': { icon: Scaling, color: '#0284c7' },
+  'split-bookmarks': { icon: Bookmark, color: '#a21caf' },
+  'reverse-pages': { icon: ArrowDownUp, color: '#0d9488' },
+  'add-blank-pages': { icon: FilePlus, color: '#65a30d' },
+  '2-pages-per-sheet': { icon: Columns2, color: '#7c6fd6' },
+  flatten: { icon: Layers2, color: '#64748b' },
+} satisfies Record<(typeof NEW_PDF_TOOLS)[number]['mode'], Pick<Tool, 'icon' | 'color'>>;
 
 export const TOOLS: Tool[] = [
   {
@@ -551,21 +586,20 @@ export const TOOLS: Tool[] = [
   },
   {
     id: 'resume-generator',
-    title: 'ATS Resume Generator',
-    desc: 'Create polished resumes with a live LaTeX editor and text-based PDF export.',
+    title: 'ATS Resume Builder',
+    desc: 'Build a selectable, single-column resume PDF and check the extracted text in your browser.',
     icon: Briefcase,
     href: '/pdftools/resume-generator',
     color: '#111827',
-    category: 'pdftools',
+    category: 'utility',
     isTrending: true
   },
   ...NEW_PDF_TOOLS.map((tool) => ({
     id: tool.slug,
     title: tool.shortTitle,
     desc: tool.description,
-    icon: FileText,
+    ...PDF_TOOL_APPEARANCE[tool.mode],
     href: tool.path,
-    color: '#0f766e',
     category: 'pdftools' as const,
     isTrending: ['compress', 'organize', 'page-numbers', 'text'].includes(tool.mode),
   })),

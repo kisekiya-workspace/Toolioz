@@ -10,16 +10,41 @@ export interface ResumeTemplate {
 }
 
 // ─── 1. Jake's Resume (FAANG / Amazon style) ────────────────────────────────
+const JAKE_CREDIT = `% Adapted from https://github.com/jakegut/resume
+% Based on https://github.com/sb2nov/resume
+% MIT License
+%
+% Copyright (c) 2020 Jake Gutierrez
+% Copyright (c) 2026 Sourabh Bajaj
+%
+% Permission is hereby granted, free of charge, to any person obtaining a copy
+% of this software and associated documentation files (the "Software"), to deal
+% in the Software without restriction, including without limitation the rights
+% to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+% copies of the Software, and to permit persons to whom the Software is
+% furnished to do so, subject to the following conditions:
+%
+% The above copyright notice and this permission notice shall be included in all
+% copies or substantial portions of the Software.
+%
+% THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+% IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+% FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+% AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+% LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+% OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+% SOFTWARE.`;
+
 const JAKES_RESUME = String.raw`%-------------------------
 % Jake's Resume - FAANG / Amazon Style
-% Based on the popular open-source template
+${JAKE_CREDIT}
 %-------------------------
 \documentclass[letterpaper,11pt]{article}
 
 \usepackage{latexsym}
 \usepackage[empty]{fullpage}
 \usepackage{titlesec}
-\usepackage[usenames,dvipsnames]{color}
+\usepackage{color}
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
 \usepackage{fancyhdr}
@@ -151,7 +176,7 @@ const HARVARD_RESUME = String.raw`%-------------------------
 \usepackage[hidelinks]{hyperref}
 \usepackage{enumitem}
 \usepackage{titlesec}
-\usepackage[usenames,dvipsnames]{color}
+\usepackage{color}
 \usepackage{fancyhdr}
 \usepackage{tabularx}
 
@@ -247,7 +272,7 @@ const MODERN_CLEAN_RESUME = String.raw`%-------------------------
 \usepackage[hidelinks]{hyperref}
 \usepackage{enumitem}
 \usepackage{titlesec}
-\usepackage[dvipsnames]{xcolor}
+\usepackage{xcolor}
 \usepackage{fontenc}
 \usepackage{tabularx}
 
@@ -351,7 +376,7 @@ const MINIMAL_TECH_RESUME = String.raw`%-------------------------
 \usepackage[hidelinks]{hyperref}
 \usepackage{enumitem}
 \usepackage{titlesec}
-\usepackage[dvipsnames]{xcolor}
+\usepackage{xcolor}
 \usepackage{tabularx}
 \usepackage{fancyhdr}
 
@@ -484,3 +509,18 @@ export const RESUME_TEMPLATES: ResumeTemplate[] = [
     source: MINIMAL_TECH_RESUME,
   },
 ];
+
+export function migrateSavedResumeTemplate(source: string) {
+  const creditedSource = addResumeTemplateCredit(source);
+  // Update package options only for complete copies of the old built-in templates.
+  const template = RESUME_TEMPLATES.find(({ source: current }) =>
+    current.replace('\\usepackage{color}', '\\usepackage[usenames,dvipsnames]{color}')
+      .replace('\\usepackage{xcolor}', '\\usepackage[dvipsnames]{xcolor}') === creditedSource);
+  return template?.source ?? creditedSource;
+}
+
+export function addResumeTemplateCredit(source: string) {
+  const legacyHeader = /^% Jake's Resume - FAANG \/ Amazon Style\r?\n% Based on the popular open-source template$/m;
+  const currentHeader = "% Jake's Resume - FAANG / Amazon Style\n" + JAKE_CREDIT;
+  return source.replace(legacyHeader, currentHeader);
+}

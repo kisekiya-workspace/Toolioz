@@ -2,6 +2,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+export function validateRedirectSources(contents, filename) {
+  for (const [index, rawLine] of contents.split(/\r?\n/).entries()) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const [source] = line.split(/\s+/, 1);
+    if (!source.startsWith('/') || source.startsWith('//')) {
+      throw new Error(`${filename}:${index + 1} Cloudflare redirect sources must be relative paths starting with one slash: ${source}`);
+    }
+  }
+}
+
 // Next 16 on Windows can export __next.foo/bar/__PAGE__.txt while the browser
 // requests __next.foo.bar.__PAGE__.txt. Normalize only generated segment assets.
 // https://github.com/vercel/next.js/issues/92339
@@ -35,5 +46,7 @@ export function normalizeExport(directory) {
 }
 
 if (path.resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
+  const redirects = path.join('out', '_redirects');
+  validateRedirectSources(fs.readFileSync(redirects, 'utf8'), redirects);
   console.log(`Static export normalized: ${normalizeExport('out')} navigation assets added.`);
 }

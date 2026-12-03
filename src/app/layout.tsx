@@ -2,8 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
-import { Navbar } from '@/components/layout/Navbar';
-import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { SiteFrame } from '@/components/layout/SiteFrame';
 import { JSONLD } from '@/components/ui/JSONLD';
 import { DEFAULT_OG_IMAGE, buildWebsiteJsonLd } from '@/lib/seo';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
@@ -18,6 +17,7 @@ const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
   subsets: ['latin'],
   display: 'swap',
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -134,14 +134,6 @@ export default function RootLayout({
         ) : null}
         <link rel="preconnect" href="https://www.googletagmanager.com" />
         <link rel="alternate" type="application/rss+xml" title="Toolioz" href="https://toolioz.com/feed.xml" />
-        <script
-          type="speculationrules"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              prefetch: [{ where: { href_matches: '/*' }, eagerness: 'conservative' }],
-            }),
-          }}
-        />
       </head>
       <body className="min-h-screen bg-background font-sans text-foreground selection:bg-[#0072F5] selection:text-white">
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-zinc-900 focus:shadow-lg">Skip to tool content</a>
@@ -160,9 +152,7 @@ export default function RootLayout({
         <JSONLD data={websiteJsonLd} />
         <JSONLD data={orgJsonLd} />
         <ThemeProvider>
-          <Navbar />
-          <Breadcrumbs />
-          <div id="main-content" tabIndex={-1}>{children}</div>
+          <SiteFrame>{children}</SiteFrame>
         </ThemeProvider>
       </body>
     </html>

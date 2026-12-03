@@ -3,7 +3,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import Module, { createRequire } from 'node:module';
 import ts from 'typescript';
-import { segmentDestination } from './normalize-static-export.mjs';
+import { segmentDestination, validateRedirectSources } from './normalize-static-export.mjs';
 
 const root = process.cwd();
 assert.equal(segmentDestination('tools/word-counter/__next.tools/word-counter/__PAGE__.txt'), 'tools/word-counter/__next.tools.word-counter.__PAGE__.txt');
@@ -30,7 +30,14 @@ function load(file) {
 const { PUBLIC_TOOLS, isAdSenseEligiblePath } = load(path.join(root, 'src/lib/tools.ts'));
 const { TOOL_ALIASES, PAUSED_TOOL_PATHS, WITHHELD_TOOL_PATHS, CHANGING_RULES_NOINDEX_PATHS, canonicalToolPath } = load(path.join(root, 'src/lib/tool-routes.ts'));
 const { buildPageMetadata } = load(path.join(root, 'src/lib/seo.ts'));
-const redirects = new Map(fs.readFileSync('public/_redirects', 'utf8').split(/\r?\n/).filter(line => line.trim() && !line.startsWith('#')).map(line => { const [from, to, code] = line.trim().split(/\s+/); return [from, { to, code }]; }));
+const redirectContents = fs.readFileSync('public/_redirects', 'utf8');
+validateRedirectSources(redirectContents, 'public/_redirects');
+assert.doesNotThrow(() => validateRedirectSources('/legacy https://toolioz.com/new 301', '_redirects'));
+assert.throws(
+  () => validateRedirectSources('# host redirect\nhttps://www.toolioz.com/* https://toolioz.com/:splat 301', '_redirects'),
+  /_redirects:2 Cloudflare redirect sources must be relative paths/,
+);
+const redirects = new Map(redirectContents.split(/\r?\n/).filter(line => line.trim() && !line.trim().startsWith('#')).map(line => { const [from, to, code] = line.trim().split(/\s+/); return [from, { to, code }]; }));
 const paths = new Set(PUBLIC_TOOLS.map(tool => tool.href));
 assert.equal(paths.size, PUBLIC_TOOLS.length, 'Duplicate tool URLs');
 assert.equal(new Set(PUBLIC_TOOLS.map(tool => tool.id)).size, PUBLIC_TOOLS.length, 'Duplicate IDs');

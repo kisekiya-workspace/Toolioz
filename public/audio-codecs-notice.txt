@@ -4,9 +4,10 @@ https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.5.tgz
 https://registry.npmjs.org/@mediabunny/mp3-encoder/-/mp3-encoder-1.66.5.tgz
 https://registry.npmjs.org/@mediabunny/aac-encoder/-/aac-encoder-1.66.5.tgz
 
-The MP3 encoder uses LAME. The AAC encoder uses FFmpeg.
+The MP3 encoder uses LAME 3.100. The AAC encoder uses FFmpeg.
 Their license texts and instructions for building and replacing the included
 encoder modules are in the encoder packages' licenses directories and READMEs.
-LAME source: https://lame.sourceforge.io/
+LAME project: https://lame.sourceforge.io/
+LAME 3.100 source: https://sourceforge.net/projects/lame/files/lame/3.100/lame-3.100.tar.gz/download
 FFmpeg source for the AAC module:
 https://github.com/FFmpeg/FFmpeg/tree/60a2818f76dcd1fee3155b1791304af104a0fc1b

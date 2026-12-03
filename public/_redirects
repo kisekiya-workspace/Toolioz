@@ -47,8 +47,8 @@
 /how-to-create-marriage-biodata-pdf /how-to/create-marriage-biodata-pdf 301
 /how-to-reduce-home-loan-interest /how-to/reduce-home-loan-interest 301
 
-# One host, no trailing slash, no /index.html duplicate.
-https://www.toolioz.com/* https://toolioz.com/:splat 301
+# Host redirects belong in Cloudflare Redirect Rules. This file matches paths only.
+# No trailing slash or /index.html duplicate.
 /index.html / 301
 /index.html/ / 301
 /*/ /:splat 301

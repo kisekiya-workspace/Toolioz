@@ -3,12 +3,11 @@ import type { Metadata } from 'next';
 import { JSONLD } from '@/components/ui/JSONLD';
 import { buildCalculatorJsonLd, buildPageMetadata } from '@/lib/seo';
 import ResumeGeneratorClient from '@/app/pdftools/resume-generator/ResumeGeneratorClient';
-import { Footer } from '@/components/layout/Footer';
 
 export const metadata: Metadata = buildPageMetadata({
   title: 'ATS Resume Builder',
   description:
-    'Build an ATS-oriented vector PDF resume from a visual template, or edit and download LaTeX source.',
+    'Build a single-column resume PDF, check what can be extracted from it, and edit or download LaTeX source in your browser.',
   path: '/resume-builder',
   keywords: [
     'resume builder',
@@ -31,7 +30,6 @@ export default function ResumeBuilderPage() {
         })}
       />
       <ResumeGeneratorClient />
-      <Footer />
     </>
   );
 }

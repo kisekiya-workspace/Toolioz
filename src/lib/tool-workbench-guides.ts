@@ -1,5 +1,10 @@
 export type WorkbenchGuide = { steps: string[]; example: string; limitation: string };
 export const WORKBENCH_GUIDES: Record<string, WorkbenchGuide> = {
+  'pdf-to-word': {
+    steps: ['Choose a PDF.', 'Choose Editable layout for positioning, Editable text for flowing paragraphs, or Page images for a visual copy.', 'Download the .docx and review it in Word.'],
+    example: 'Use Editable layout for a report with images or columns that need to stay in place. Use Editable text to rewrite the report as flowing paragraphs.',
+    limitation: 'Editable layout keeps solid text colors in editable boxes over a fixed artwork layer. Fonts can differ. Scans and pages with complex text paint may use a full-page image. Page images preserves the design without editable text.',
+  },
   'audio-converter': { steps: ['Choose an audio file.', 'Choose the output format and export.', 'Listen to the result before downloading.'], example: 'Convert a recording to MP3 for sharing or WAV for editing.', limitation: 'Input decoding and Ogg encoding depend on browser support. WAV is larger than compressed formats and uses 24-bit PCM.' },
   'compress-audio': { steps: ['Choose an audio file.', 'Start at 192 kbps and try a lower bitrate if you need more savings.', 'Compare the sizes and listen before downloading.'], example: 'Shrink a WAV recording to an MP3 for easier sharing.', limitation: 'Lower bitrates change the audio. If the new MP3 is as large as the input or larger, the original is offered for download.' },
   'trim-audio': { steps: ['Choose an audio file and wait for the waveform.', 'Set the start and end in seconds.', 'Export the clip and check both cut points.'], example: 'Set 12.5 and 27 to extract 14.5 seconds.', limitation: 'WAV preserves the decoded audio to 24-bit precision. MP3 applies a lossy encode.' },

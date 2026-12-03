@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Download,
   Copy,
@@ -12,10 +12,14 @@ import {
   Palette,
   Pencil,
   Eye,
+  ScanText,
 } from 'lucide-react';
-import { generateVisualPdf } from './visual-pdf';
 import { Button } from '@/components/ui/Button';
-import { RESUME_TEMPLATES } from './resume-templates';
+import { downloadBlob } from '@/components/tool-workbench/ToolWorkbench';
+import ResumeAtsChecker from '@/app/resume-builder/ResumeAtsChecker';
+import type { ResumeSource } from '@/lib/resume-ats';
+import { ATS_TEMPLATE, resumeContent } from '@/lib/resume-content';
+import { RESUME_TEMPLATES, addResumeTemplateCredit, migrateSavedResumeTemplate } from './resume-templates';
 import { VISUAL_TEMPLATES } from './visual-templates';
 import { SAMPLE_RESUME, type ResumeData } from './resume-types';
 import ResumeFormEditor from './ResumeFormEditor';
@@ -38,24 +42,20 @@ export default function ResumeGeneratorClient() {
   const [resumeData, setResumeData] = useState<ResumeData>(SAMPLE_RESUME);
   const [activeVisualTemplate, setActiveVisualTemplate] = useState(VISUAL_TEMPLATES[0].id);
   const [showVisualTemplates, setShowVisualTemplates] = useState(false);
-  const previewRef = useRef<HTMLDivElement>(null);
+  const previewViewport = useRef<HTMLDivElement>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [exportError, setExportError] = useState('');
+  const [checkedResume, setCheckedResume] = useState<ResumeSource>();
+  const pdfJob = useRef<AbortController | null>(null);
 
   const [isHydrated, setIsHydrated] = useState(false);
-
-  const updatePreviewScale = useCallback(() => {
-    if (typeof window === 'undefined') return;
-    const padding = 24;
-    const available = window.innerWidth - padding;
-    setPreviewScale(Math.min(1, Math.max(0.32, available / A4_WIDTH_PX)));
-  }, []);
 
   useEffect(() => {
     try {
       const savedMode = localStorage.getItem('resume_editor_mode') as EditorMode | null;
       if (savedMode) setMode(savedMode);
       const savedLatex = localStorage.getItem('resume_editor_latex');
-      if (savedLatex) setLatexSource(savedLatex);
+      if (savedLatex) setLatexSource(migrateSavedResumeTemplate(savedLatex));
       const savedLT = localStorage.getItem('resume_editor_latex_tpl');
       if (savedLT) setActiveLatexTemplate(savedLT);
       const savedData = localStorage.getItem('resume_editor_data');
@@ -66,17 +66,20 @@ export default function ResumeGeneratorClient() {
       /* ignore */
     }
     setIsHydrated(true);
-    updatePreviewScale();
-  }, [updatePreviewScale]);
+  }, []);
+
+  useEffect(() => () => { pdfJob.current?.abort(); }, []);
 
   useEffect(() => {
-    window.addEventListener('resize', updatePreviewScale);
-    return () => window.removeEventListener('resize', updatePreviewScale);
-  }, [updatePreviewScale]);
-
-  useEffect(() => {
-    if (mobilePanel === 'preview') updatePreviewScale();
-  }, [mobilePanel, updatePreviewScale]);
+    const viewport = previewViewport.current;
+    if (!viewport || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => {
+      const width = entry.contentRect.width;
+      if (width > 2) setPreviewScale(Math.min(1, (width - 2) / A4_WIDTH_PX));
+    });
+    observer.observe(viewport);
+    return () => observer.disconnect();
+  }, [mode, checkedResume]);
 
   useEffect(() => {
     if (isHydrated) localStorage.setItem('resume_editor_mode', mode);
@@ -94,42 +97,61 @@ export default function ResumeGeneratorClient() {
     if (isHydrated) localStorage.setItem('resume_editor_visual_tpl', activeVisualTemplate);
   }, [activeVisualTemplate, isHydrated]);
 
-  const downloadVisualPdf = async () => {
+  const atsLayout = activeVisualTemplate === ATS_TEMPLATE;
+  const filename = resumeData.contact.fullName.trim().replace(/\s+/g, '_').replace(/[\\/:*?"<>|]/g, '') || 'Resume';
+
+  async function preparePdf(action: 'download' | 'check') {
+    if (pdfJob.current) return;
+    const job = new AbortController();
+    pdfJob.current = job;
     setIsGenerating(true);
+    setExportError('');
     try {
-      const pdfBytes = await generateVisualPdf(resumeData, activeVisualTemplate);
-      const blob = new Blob([new Uint8Array(pdfBytes)], { type: 'application/pdf' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `${resumeData.contact.fullName.replace(/\s+/g, '_') || 'Resume'}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const latex = mode === 'latex';
+      const pdfBytes = latex
+        ? new Uint8Array(await (await import('@/lib/resume-latex')).compileResumeLatex(latexSource, job.signal))
+        : atsLayout
+          ? await (await import('@/lib/resume-ats-export')).exportAtsResume(resumeData)
+          : await (await import('./visual-pdf')).generateVisualPdf(resumeData, activeVisualTemplate);
+      job.signal.throwIfAborted();
+      const pdfName = latex ? 'resume-latex.pdf' : `${filename}.pdf`;
+      if (action === 'check') {
+        const { readResumePdf } = await import('@/lib/resume-ats-files');
+        const parsed = await readResumePdf(new Uint8Array(pdfBytes).buffer, pdfName);
+        job.signal.throwIfAborted();
+        setCheckedResume(parsed);
+      } else {
+        downloadBlob(pdfBytes, pdfName, 'application/pdf');
+      }
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Could not generate the resume PDF.');
+      if (!job.signal.aborted) setExportError(err instanceof Error ? err.message : 'Could not prepare the resume PDF.');
     } finally {
+      pdfJob.current = null;
       setIsGenerating(false);
+    }
+  }
+
+  const copyLatex = async () => {
+    try {
+      await navigator.clipboard.writeText(addResumeTemplateCredit(latexSource));
+      setCopiedLatex(true);
+      setTimeout(() => setCopiedLatex(false), 2000);
+    } catch {
+      setExportError('Could not copy the source. Select the text or download the .tex file.');
     }
   };
 
-  const copyLatex = () => {
-    navigator.clipboard.writeText(latexSource);
-    setCopiedLatex(true);
-    setTimeout(() => setCopiedLatex(false), 2000);
+  const downloadTex = () => {
+    downloadBlob(addResumeTemplateCredit(latexSource), 'resume.tex', 'text/plain;charset=utf-8');
   };
 
-  const downloadTex = () => {
-    const blob = new Blob([latexSource], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'resume.tex';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const downloadText = () => {
+    const content = resumeContent(resumeData).map(({ kind, text }) => kind === 'bullet' ? `- ${text}` : text).join('\n');
+    if (!content.trim()) {
+      setExportError('Add some resume content before exporting.');
+      return;
+    }
+    downloadBlob(content, `${filename}.txt`, 'text/plain;charset=utf-8');
   };
 
   const loadLatexTemplate = (tpl: (typeof RESUME_TEMPLATES)[number]) => {
@@ -144,11 +166,24 @@ export default function ResumeGeneratorClient() {
 
   const showEditPanel = mobilePanel === 'edit';
   const showPreviewPanel = mobilePanel === 'preview';
+  const latexPdfActions = (
+    <>
+      {isGenerating && <Button type="button" variant="ghost" size="sm" onClick={() => pdfJob.current?.abort()}>Cancel</Button>}
+      <Button type="button" variant="outline" size="sm" disabled={isGenerating} onClick={() => preparePdf('check')}>
+        <ScanText size={14} /> Check PDF
+      </Button>
+      <Button type="button" size="sm" disabled={isGenerating} onClick={() => preparePdf('download')} className="bg-blue-600 font-semibold text-white hover:bg-blue-700">
+        {isGenerating ? <LoaderCircle size={14} className="animate-spin" /> : <Download size={14} />}
+        {isGenerating ? 'Compiling PDF…' : 'Download PDF'}
+      </Button>
+    </>
+  );
 
   const LatexTemplatePicker = () => (
     <div className="relative">
       <button
         type="button"
+          disabled={isGenerating}
         onClick={() => setShowLatexTemplates(!showLatexTemplates)}
         className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 sm:w-auto cursor-pointer"
       >
@@ -213,7 +248,7 @@ export default function ResumeGeneratorClient() {
                 className={`flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left transition-colors cursor-pointer ${activeVisualTemplate === tpl.id ? 'bg-zinc-100 dark:bg-zinc-800' : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/60'}`}
               >
                 <span className={`mt-0.5 shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase ${tpl.accent}`}>
-                  COLOR
+                  {tpl.id === ATS_TEMPLATE ? 'ATS' : 'STYLE'}
                 </span>
                 <div className="min-w-0">
                   <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{tpl.name}</div>
@@ -230,21 +265,24 @@ export default function ResumeGeneratorClient() {
     </div>
   );
 
+  if (checkedResume) return <ResumeAtsChecker initialSource={checkedResume} onBack={() => setCheckedResume(undefined)} />;
+
   return (
-    <div className="flex h-[100dvh] flex-col overflow-hidden bg-white text-zinc-950 dark:bg-zinc-950 dark:text-zinc-50">
+    <div className="flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden bg-white text-zinc-950 dark:bg-zinc-950 dark:text-zinc-50">
       <header className="shrink-0 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
         <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-4 xl:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <h1 className="truncate text-base font-black tracking-[-0.03em] text-zinc-950 sm:text-lg dark:text-zinc-50">
-              ATS Resume Editor
+              Resume Builder
             </h1>
-            <p className="sr-only">An ATS resume is a text-based PDF. This editor fills a visual template or LaTeX and downloads the PDF in the browser. No account is required.</p>
             <div className="flex shrink-0 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-0.5">
               <button
                 type="button"
+                disabled={isGenerating}
                 onClick={() => {
                   setMode('visual');
                   setMobilePanel('edit');
+                  setExportError('');
                 }}
                 className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition-all sm:px-3 sm:text-xs cursor-pointer ${mode === 'visual' ? 'bg-white dark:bg-zinc-800 text-blue-700 dark:text-blue-300 font-bold' : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'}`}
               >
@@ -252,9 +290,11 @@ export default function ResumeGeneratorClient() {
               </button>
               <button
                 type="button"
+                disabled={isGenerating}
                 onClick={() => {
                   setMode('latex');
                   setMobilePanel('edit');
+                  setExportError('');
                 }}
                 className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition-all sm:px-3 sm:text-xs cursor-pointer ${mode === 'latex' ? 'bg-white dark:bg-zinc-800 text-blue-700 dark:text-blue-300 font-bold' : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'}`}
               >
@@ -277,14 +317,18 @@ export default function ResumeGeneratorClient() {
                   <Download size={14} />
                   .tex
                 </Button>
+                {latexPdfActions}
               </>
             ) : (
               <>
                 <VisualTemplatePicker />
                 <div className="h-5 w-px bg-zinc-200 dark:bg-zinc-800" />
+                <Button variant="outline" size="sm" disabled={isGenerating} onClick={() => preparePdf('check')}>
+                  <ScanText size={14} /> Check PDF
+                </Button>
                 <Button
                   size="sm"
-                  onClick={downloadVisualPdf}
+                  onClick={() => preparePdf('download')}
                   disabled={isGenerating}
                   className="bg-blue-600 text-white hover:bg-blue-700 font-semibold cursor-pointer"
                 >
@@ -295,6 +339,7 @@ export default function ResumeGeneratorClient() {
             )}
           </div>
         </div>
+        {exportError && <p role="alert" className="max-h-28 overflow-auto whitespace-pre-wrap border-t border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">{exportError}</p>}
       </header>
 
       <main className="flex min-h-0 flex-1 flex-col xl:flex-row">
@@ -323,13 +368,15 @@ export default function ResumeGeneratorClient() {
                   className="absolute inset-0 h-full w-full resize-none bg-transparent p-3 font-mono text-[13px] leading-relaxed text-zinc-200 outline-none placeholder:text-zinc-600 sm:p-4"
                   value={latexSource}
                   onChange={(e) => setLatexSource(e.target.value)}
+                  readOnly={isGenerating}
                   spellCheck={false}
                   placeholder="% Write your LaTeX code here..."
                 />
               </div>
-              <p className="border-t border-zinc-800 px-4 py-2 text-xs text-zinc-300">
-                Download the .tex file to compile it in your LaTeX editor. Use Visual mode to export a PDF here.
-              </p>
+              <div className="border-t border-zinc-800 px-4 py-2">
+                <p className="text-xs text-zinc-300">PDF compilation runs on this device. The first export loads the compiler and fonts.</p>
+                <div className="mt-2 flex flex-wrap justify-end gap-2 xl:hidden">{latexPdfActions}</div>
+              </div>
             </section>
           </>
         ) : (
@@ -352,20 +399,22 @@ export default function ResumeGeneratorClient() {
               className={`relative flex min-h-0 min-w-0 flex-1 flex-col bg-zinc-100 dark:bg-zinc-900/60 ${showPreviewPanel ? 'flex' : 'hidden xl:flex'}`}
             >
               <div className="z-10 flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 sm:px-4">
-                <span className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Live Preview</span>
-                <span className="text-[11px] text-zinc-400">1:1 Matches Exported PDF</span>
+                <div className="min-w-0 pr-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Layout preview</span>
+                  <p className="text-xs text-muted-foreground">{atsLayout ? 'Long resumes continue on additional PDF pages.' : 'This styled PDF layout uses one page. Use ATS Classic for longer resumes.'}</p>
+                </div>
+                <Button variant="ghost" size="sm" onClick={downloadText}>Download .txt</Button>
               </div>
-              <div className="min-h-0 flex-1 overflow-auto px-2 py-4 sm:px-4 xl:pb-6">
+              <div ref={previewViewport} role="region" aria-label="Resume preview" tabIndex={0} className="min-h-0 flex-1 overflow-auto px-2 py-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-4 xl:pb-6">
                 <div className="mx-auto flex justify-center">
                   <div
-                    className="origin-top shrink-0 rounded-sm border border-zinc-200/80 bg-white"
+                    className="origin-top shrink-0 overflow-hidden rounded-sm border border-zinc-200/80 bg-white"
                     style={{
                       width: `${A4_WIDTH_PX * previewScale}px`,
                       height: `${1123 * previewScale}px`,
                     }}
                   >
                     <div
-                      ref={previewRef}
                       className="origin-top-left bg-white text-zinc-900"
                       style={{
                         width: '210mm',
@@ -379,12 +428,15 @@ export default function ResumeGeneratorClient() {
                 </div>
               </div>
 
-              <div className="shrink-0 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3 xl:hidden">
+              <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3 xl:hidden">
+                <Button variant="outline" size="sm" onClick={() => preparePdf('check')} disabled={isGenerating} className="h-11">
+                  <ScanText size={15} /> Check PDF
+                </Button>
                 <Button
                   size="sm"
-                  onClick={downloadVisualPdf}
+                  onClick={() => preparePdf('download')}
                   disabled={isGenerating}
-                  className="h-12 w-full bg-blue-600 text-base font-bold text-white hover:bg-blue-700 cursor-pointer"
+                  className="h-11 w-full bg-blue-600 font-semibold text-white hover:bg-blue-700 cursor-pointer"
                 >
                   {isGenerating ? (
                     <LoaderCircle size={18} className="animate-spin" />

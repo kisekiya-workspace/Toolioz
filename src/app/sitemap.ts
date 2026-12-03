@@ -29,6 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { route: '/pdftools', priority: 0.95, freq: 'weekly' as const },
     { route: '/audiotools', priority: 0.95, freq: 'weekly' as const },
     { route: '/tools', priority: 0.95, freq: 'weekly' as const },
+    { route: '/resume-builder/ats-check', priority: 0.85, freq: 'weekly' as const },
     { route: '/gaming', priority: 0.95, freq: 'weekly' as const },
     { route: '/minecraft', priority: 0.95, freq: 'weekly' as const },
     { route: '/pokemon', priority: 0.92, freq: 'weekly' as const },
@@ -45,6 +46,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { route: '/contact', priority: 0.5, freq: 'monthly' as const },
     { route: '/privacy-policy', priority: 0.3, freq: 'yearly' as const },
     { route: '/terms', priority: 0.3, freq: 'yearly' as const },
+    { route: '/third-party-licenses', priority: 0.3, freq: 'yearly' as const },
   ].map(({ route, priority, freq }) => ({
     url: `${SITE_URL}${route}`,
     changeFrequency: freq,

@@ -24,6 +24,10 @@
 /pdftools/*
   Cache-Control: public,max-age=3600,s-maxage=86400
 
+# The renderer's installed release is part of every public asset URL.
+/pdfjs/*
+  Cache-Control: public,max-age=31536000,immutable
+
 /finance/*
   Cache-Control: public,max-age=3600,s-maxage=86400
 

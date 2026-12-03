@@ -2,6 +2,7 @@
 
 import React from 'react';
 import type { ResumeData } from './resume-types';
+import { ATS_TEMPLATE, resumeContent, type ResumeBlock } from '@/lib/resume-content';
 
 /* ═══════════════════════════════════════════════════════════════════════════
    Visual Resume Templates — colorful, form-driven, rendered as HTML
@@ -686,11 +687,31 @@ const EmeraldExecutive: React.FC<{ data: ResumeData }> = ({ data }) => {
 /* ═══════════════════════════════════════════════════════════════════════════
    Export all visual templates
    ═══════════════════════════════════════════════════════════════════════════ */
+const atsStyles: Record<ResumeBlock['kind'], string> = {
+  name: 'text-[32px] leading-[39px] font-bold',
+  headline: 'text-[15px] leading-5 font-bold',
+  contact: 'text-[13px] leading-[19px]',
+  section: 'mt-[17px] text-base leading-[23px] font-bold',
+  entry: 'mt-1.5 text-sm leading-5 font-bold',
+  detail: 'text-[13px] leading-[19px]',
+  body: 'text-sm leading-[19px]',
+  bullet: 'relative pl-4 text-sm leading-[19px] before:absolute before:left-0 before:content-["•"]',
+};
+
+function AtsClassic({ data }: { data: ResumeData }) {
+  return <div className="px-[63px] py-[55px] font-sans break-words text-zinc-900">
+    {resumeContent(data).map(({ kind, text }, index) => (
+      <p key={index} className={`whitespace-pre-line ${atsStyles[kind]}`}>{text}</p>
+    ))}
+  </div>;
+}
+
 export const VISUAL_TEMPLATES: VisualTemplate[] = [
+  { id: ATS_TEMPLATE, name: 'ATS Classic', description: 'Single column with automatic page breaks in the PDF', accent: 'bg-teal-100 text-teal-800', component: AtsClassic },
   {
     id: 'classic-mono',
     name: 'Classic Mono',
-    description: 'Pure black & white — maximum ATS score, no distractions',
+    description: 'Black-and-white styled layout',
     accent: 'bg-gray-100 text-gray-700',
     component: ClassicMono,
   },

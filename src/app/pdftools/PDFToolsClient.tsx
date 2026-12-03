@@ -3,8 +3,7 @@
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/Button';
-import { Search, ShieldCheck, Zap, Lock, ArrowRight, BookOpen, X } from 'lucide-react';
+import { Search, ArrowRight, BookOpen, X } from 'lucide-react';
 import { Footer } from '@/components/layout/Footer';
 import Link from 'next/link';
 import { PUBLISHER_READY_TOOLS as TOOLS } from '@/lib/tools';
@@ -35,7 +34,7 @@ export default function PDFToolsClient() {
           </h1>
           
           <p className="mx-auto mt-2 max-w-2xl text-xs sm:text-sm text-zinc-500 leading-relaxed dark:text-zinc-400">
-            Compress, merge, split, and rotate PDFs, or convert between PDFs and images. Files stay in your browser.
+            Compress, merge, split, and rotate PDFs, or convert a PDF to Word or images. Files stay in your browser.
           </p>
 
           {/* Search Box */}
@@ -78,7 +77,7 @@ export default function PDFToolsClient() {
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filteredTools.map((tool) => (
-              <Link key={tool.id} href={tool.href} className="group block">
+              <Link key={tool.id} href={tool.href} prefetch={false} className="group block">
                 <Card hoverable className="h-full p-5 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-3">

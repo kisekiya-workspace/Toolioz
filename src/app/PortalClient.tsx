@@ -79,7 +79,7 @@ const FAQS = [
 
 function ToolCard({ tool }: { tool: Tool }) {
   return (
-    <Link href={tool.href} className="group block min-w-0">
+    <Link href={tool.href} prefetch={false} className="group block min-w-0">
       <Card hoverable className="h-full p-5">
         <div className="flex items-start gap-3.5">
           <div
@@ -647,17 +647,9 @@ export default function PortalClient() {
           </h2>
           <a
             href="https://nukkadly.com"
-            className="inline-flex rounded-md bg-white p-2 ring-1 ring-zinc-200 transition-colors hover:ring-zinc-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0072F5] dark:ring-zinc-700"
+            className="inline-flex items-center gap-2 rounded-md bg-background px-3 py-2 text-sm font-medium ring-1 ring-border transition-colors hover:ring-zinc-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0072F5]"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- Display the directory's supplied badge directly. */}
-            <img
-              src="https://nukkadly.com/live_on_nukkadly_white.png"
-              alt="Live on Nukkadly"
-              height={48}
-              loading="lazy"
-              decoding="async"
-              className="h-12 w-auto max-w-full"
-            />
+            Nukkadly <ArrowRight size={14} aria-hidden />
           </a>
         </div>
       </section>
