@@ -73,6 +73,11 @@ const categoryBuckets = {
     description: 'Evergreen game math: Minecraft circles and nether portals, FPS sensitivity/eDPI, Pokemon type weaknesses, and D&D 5e dice and encounter XP.',
     links: []
   },
+  students: {
+    title: 'Student Tools',
+    description: 'GPA, final grades, attendance, exam planning, and flashcard practice.',
+    links: []
+  },
   makers: {
     title: 'Makers, Craft, Kitchen, Music & Home Calculators',
     description: 'Client-side knitting, yarn, 3D filament, baking, coffee, BPM, aquarium, lumber, and electronics calculators.',
@@ -99,6 +104,7 @@ const llmsTxtContent = renderLlmsTxt({
     categoryBuckets.finance,
     categoryBuckets.design,
     categoryBuckets.gaming,
+    categoryBuckets.students,
     categoryBuckets.makers,
     categoryBuckets.utility,
     {

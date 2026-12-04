@@ -12,6 +12,8 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
+import { useSiteLocale } from '@/components/layout/SiteLocale';
+import { localizedPdfResult } from '@/lib/localized-pdf-content';
 import type { NewToolDefinition } from '@/lib/new-tool-catalog';
 import { openPdfRenderTask } from '@/lib/pdf-renderer';
 import {
@@ -69,6 +71,7 @@ function positionText(
 }
 
 export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) {
+  const { locale, text } = useSiteLocale();
   const mode = tool.mode as PdfMode;
   const [file, setFile] = useState<File | null>(null);
   const [pages, setPages] = useState<PageItem[]>([]);
@@ -593,10 +596,10 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
             <Upload className="text-blue-600 dark:text-blue-400" size={36} />
           )}
           <strong className="mt-4 text-base font-bold text-zinc-950 dark:text-zinc-50">
-            Choose a PDF file
+            {text("Choose a PDF file")}
           </strong>
           <span className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-            Up to 80 MB · Processed in this tab
+            {text("Up to 80 MB · Processed in this tab")}
           </span>
         </label>
       ) : (
@@ -625,14 +628,14 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
                 setError('');
               }}
             >
-              Choose another
+              {text("Choose another")}
             </button>
           </div>
 
           {mode === 'organize' && (
             <div>
               <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                Page Order & Orientation
+                {text("Page Order & Orientation")}
               </h2>
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {pages.map((page, index) => (
@@ -641,24 +644,24 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
                     className="flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-950"
                   >
                     <span className="mr-auto text-xs font-bold text-zinc-950 dark:text-zinc-50">
-                      Page {page.label}
+                      {text('Page {page}').replace('{page}', String(page.label))}
                     </span>
                     <button
-                      aria-label="Move page up"
+                      aria-label={text("Move page up")}
                       className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 cursor-pointer"
                       onClick={() => movePage(index, -1)}
                     >
                       <ArrowUp size={15} />
                     </button>
                     <button
-                      aria-label="Move page down"
+                      aria-label={text("Move page down")}
                       className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 cursor-pointer"
                       onClick={() => movePage(index, 1)}
                     >
                       <ArrowDown size={15} />
                     </button>
                     <button
-                      aria-label="Rotate left"
+                      aria-label={text("Rotate left")}
                       className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 cursor-pointer"
                       onClick={() =>
                         setPages((all) =>
@@ -673,7 +676,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
                       <RotateCcw size={15} />
                     </button>
                     <button
-                      aria-label="Rotate right"
+                      aria-label={text("Rotate right")}
                       className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 cursor-pointer"
                       onClick={() =>
                         setPages((all) =>
@@ -688,7 +691,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
                       <RotateCw size={15} />
                     </button>
                     <button
-                      aria-label="Remove page"
+                      aria-label={text("Remove page")}
                       className="rounded-lg p-1.5 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40 cursor-pointer"
                       onClick={() =>
                         setPages((all) => all.filter((_, i) => i !== index))
@@ -705,7 +708,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
           {(mode === 'page-numbers' || mode === 'bates') && (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <label className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-                Start number
+                {text("Start number")}
                 <input
                   className={`${fieldClass} mt-1.5`}
                   type="number"
@@ -715,7 +718,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
               </label>
               {mode === 'page-numbers' && (
                 <label className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-                  Skip first pages
+                  {text("Skip first pages")}
                   <input
                     className={`${fieldClass} mt-1.5`}
                     min="0"
@@ -730,7 +733,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
               {mode === 'bates' && (
                 <>
                   <label className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-                    Prefix
+                    {text("Prefix")}
                     <input
                       className={`${fieldClass} mt-1.5`}
                       value={prefix}
@@ -738,7 +741,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
                     />
                   </label>
                   <label className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-                    Suffix
+                    {text("Suffix")}
                     <input
                       className={`${fieldClass} mt-1.5`}
                       value={suffix}
@@ -746,7 +749,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
                     />
                   </label>
                   <label className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-                    Digits
+                    {text("Digits")}
                     <input
                       className={`${fieldClass} mt-1.5`}
                       min="1"
@@ -763,7 +766,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
                 </>
               )}
               <label className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-                Position
+                {text("Position")}
                 <select
                   className={`${fieldClass} mt-1.5`}
                   value={position}
@@ -777,12 +780,12 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
                     'bottom-center',
                     'bottom-right',
                   ].map((value) => (
-                    <option key={value}>{value}</option>
+                    <option key={value} value={value}>{text(value)}</option>
                   ))}
                 </select>
               </label>
               <label className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-                Font size
+                {text("Font size")}
                 <input
                   className={`${fieldClass} mt-1.5`}
                   min="7"
@@ -800,7 +803,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
           {mode === 'watermark' && (
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 sm:col-span-2">
-                Watermark text
+                {text("Watermark text")}
                 <input
                   className={`${fieldClass} mt-1.5`}
                   value={watermark}
@@ -808,7 +811,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
                 />
               </label>
               <label className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-                Font size: {fontSize}px
+                {text('Font size')}: {fontSize}px
                 <input
                   className="mt-3 w-full accent-blue-600"
                   type="range"
@@ -819,7 +822,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
                 />
               </label>
               <label className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-                Opacity: {Math.round(opacity * 100)}%
+                {text('Opacity')}: {Math.round(opacity * 100)}%
                 <input
                   className="mt-3 w-full accent-blue-600"
                   type="range"
@@ -831,7 +834,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
                 />
               </label>
               <label className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-                Angle: {angle}°
+                {text('Angle')}: {angle}°
                 <input
                   className="mt-3 w-full accent-blue-600"
                   type="range"
@@ -849,13 +852,13 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-                  Document Metadata
+                  {text("Document Metadata")}
                 </h2>
                 <button
                   className={secondaryButtonClass}
                   onClick={clearMetadata}
                 >
-                  <Trash2 size={14} /> Clear fields
+                  <Trash2 size={14} />{' '}{text("Clear fields")}
                 </button>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -864,7 +867,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
                     key={key}
                     className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 capitalize"
                   >
-                    {key}
+                    {text(key)}
                     <input
                       className={`${fieldClass} mt-1.5`}
                       value={value}
@@ -879,7 +882,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
                 ))}
               </div>
               <p className="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                Clearing these standard properties updates the document information. Embedded XMP, attachments, and visible content can still contain the same information.
+                {text('Clearing these standard properties updates the document information. Embedded XMP, attachments, and visible content can still contain the same information.')}
               </p>
             </div>
           )}
@@ -888,14 +891,14 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
             <div className="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">
               <div className="flex flex-wrap items-center justify-between gap-3 bg-zinc-100 dark:bg-zinc-800 px-4 py-2.5">
                 <strong className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-200">
-                  Extracted Text
+                  {text("Extracted Text")}
                 </strong>
                 <div className="flex flex-wrap gap-2">
                   <button
                     className="rounded-lg bg-white dark:bg-zinc-700 px-3 py-1.5 text-xs font-bold text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-600 transition cursor-pointer"
                     onClick={() => navigator.clipboard.writeText(result)}
                   >
-                    Copy Text
+                    {text("Copy Text")}
                   </button>
                   <button
                     className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700 transition cursor-pointer"
@@ -907,7 +910,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
                       )
                     }
                   >
-                    <Download className="mr-1 inline" size={13} /> Download TXT
+                    <Download className="mr-1 inline" size={13} />{' '}{text("Download TXT")}
                   </button>
                 </div>
               </div>
@@ -923,10 +926,10 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
             <div className="space-y-4 rounded-xl border border-zinc-200 bg-zinc-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-                  Blank Sensitivity Threshold: {blankSensitivity}%
+                  {text('Blank Sensitivity Threshold')}: {blankSensitivity}%
                 </label>
                 <span className="text-xs text-zinc-500 font-mono">
-                  {blankSensitivity >= 99.8 ? 'Strict' : blankSensitivity >= 99.0 ? 'Standard' : 'Allows more scanner specks'}
+                  {text(blankSensitivity >= 99.8 ? 'Strict' : blankSensitivity >= 99.0 ? 'Standard' : 'Allows more scanner specks')}
                 </span>
               </div>
               <input
@@ -939,7 +942,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
                 onChange={(e) => setBlankSensitivity(Number(e.target.value))}
               />
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Pages with selectable text or annotations are retained. Other pages at or above {blankSensitivity}% white pixels are removed from the downloaded copy. Review the result for faint marks and scanned content.
+                {text('Pages with selectable text or annotations are retained. Other pages at or above {threshold}% white pixels are removed from the downloaded copy. Review the result for faint marks and scanned content.').replace('{threshold}', String(blankSensitivity))}
               </p>
             </div>
           )}
@@ -947,7 +950,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
           {mode === 'letter-to-a4' && (
             <div className="space-y-4 rounded-xl border border-zinc-200 bg-zinc-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
               <strong className="block text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-                Choose Target Page Dimensions
+                {text("Choose Target Page Dimensions")}
               </strong>
               <div className="grid gap-3 sm:grid-cols-2">
                 <button
@@ -960,7 +963,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
                   onClick={() => setResizeDirection('letter-to-a4')}
                 >
                   <strong className="text-sm font-bold text-zinc-950 dark:text-zinc-50">US Letter → ISO A4</strong>
-                  <span className="text-xs text-zinc-500 mt-1">Convert 8.5 × 11 in to 210 × 297 mm with uniform proportional scaling.</span>
+                  <span className="text-xs text-zinc-500 mt-1">{text("Convert 8.5 × 11 in to 210 × 297 mm with uniform proportional scaling.")}</span>
                 </button>
                 <button
                   type="button"
@@ -972,7 +975,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
                   onClick={() => setResizeDirection('a4-to-letter')}
                 >
                   <strong className="text-sm font-bold text-zinc-950 dark:text-zinc-50">ISO A4 → US Letter</strong>
-                  <span className="text-xs text-zinc-500 mt-1">Convert 210 × 297 mm to 8.5 × 11 in with balanced margins.</span>
+                  <span className="text-xs text-zinc-500 mt-1">{text("Convert 210 × 297 mm to 8.5 × 11 in with balanced margins.")}</span>
                 </button>
               </div>
             </div>
@@ -981,7 +984,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
           {mode === 'split-bookmarks' && (
             <div className="rounded-xl border border-zinc-200 bg-zinc-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
               <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                This tool reads internal chapter bookmarks (outlines) and splits your PDF into clean section files named after each chapter.
+                {text('This tool reads internal chapter bookmarks (outlines) and splits your PDF into clean section files named after each chapter.')}
               </p>
             </div>
           )}
@@ -989,7 +992,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
           {mode === 'reverse-pages' && (
             <div className="rounded-xl border border-zinc-200 bg-zinc-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
               <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                Inverts page order from back to front across all {pages.length} pages. Perfect for fixing reverse-scanned documents.
+                {text('Inverts page order from back to front across all {count} pages. Perfect for fixing reverse-scanned documents.').replace('{count}', String(pages.length))}
               </p>
             </div>
           )}
@@ -997,7 +1000,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
           {mode === 'add-blank-pages' && (
             <div className="rounded-xl border border-zinc-200 bg-zinc-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
               <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                Interleaves an empty page after each page. Your {pages.length}-page document will become {pages.length * 2} pages for double-sided booklet printing or notes.
+                {text('Interleaves an empty page after each page. Your {count}-page document will become {total} pages for double-sided booklet printing or notes.').replace('{count}', String(pages.length)).replace('{total}', String(pages.length * 2))}
               </p>
             </div>
           )}
@@ -1005,7 +1008,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
           {mode === '2-pages-per-sheet' && (
             <div className="rounded-xl border border-zinc-200 bg-zinc-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
               <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                Combines two pages side-by-side onto one landscape A4 sheet. Your {pages.length} pages will be formatted onto {Math.ceil(pages.length / 2)} sheets.
+                {text('Combines two pages side-by-side onto one landscape A4 sheet. Your {count} pages will be formatted onto {total} sheets.').replace('{count}', String(pages.length)).replace('{total}', String(Math.ceil(pages.length / 2)))}
               </p>
             </div>
           )}
@@ -1013,7 +1016,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
           {mode === 'flatten' && (
             <div className="rounded-xl border border-zinc-200 bg-zinc-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
               <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                Locks all interactive form fields and strips dynamic annotations to create a permanent, non-editable PDF.
+                {text('Turns interactive form fields into static page content and removes annotations.')}
               </p>
             </div>
           )}
@@ -1023,13 +1026,13 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
               role="alert"
               className="rounded-xl border border-red-200 bg-red-50/70 dark:border-red-900/60 dark:bg-red-950/30 p-3 text-xs font-semibold text-red-700 dark:text-red-300"
             >
-              {error}
+              {text(error)}
             </p>
           )}
 
           {result && mode !== 'text' && (
             <p className="rounded-xl border border-emerald-200 bg-emerald-50/70 dark:border-emerald-900/60 dark:bg-emerald-950/30 p-3.5 text-xs font-bold text-emerald-800 dark:text-emerald-300">
-              {result}
+              {locale === 'en' ? result : localizedPdfResult(result, text)}
             </p>
           )}
 
@@ -1043,14 +1046,14 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
             ) : (
               <Download size={15} />
             )}
-            {busy
+            {text(busy
               ? 'Processing…'
               : mode === 'text'
               ? 'Extract text'
               : mode === 'remove-blank-pages'
               ? 'Detect & remove blank pages'
               : mode === 'letter-to-a4'
-              ? `Convert to ${resizeDirection === 'letter-to-a4' ? 'ISO A4' : 'US Letter'}`
+              ? 'Convert to {format}'
               : mode === 'split-bookmarks'
               ? 'Split PDF by bookmarks'
               : mode === 'reverse-pages'
@@ -1061,7 +1064,7 @@ export default function PdfUtilityClient({ tool }: { tool: NewToolDefinition }) 
               ? 'Format 2 pages per sheet'
               : mode === 'flatten'
               ? 'Flatten form & download'
-              : 'Process and download PDF'}
+              : 'Process and download PDF').replace('{format}', resizeDirection === 'letter-to-a4' ? 'ISO A4' : 'US Letter')}
           </button>
         </div>
       )}

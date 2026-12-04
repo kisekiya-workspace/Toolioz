@@ -163,6 +163,16 @@ Evergreen game math: Minecraft circles and nether portals, FPS sensitivity/eDPI,
 - [D&D Dice Roller](https://toolioz.com/dnd/dice-roller): Rolls 5e dice notation including advantage, 4d6kh3, and damage plus modifiers.
 - [5e Encounter Calculator](https://toolioz.com/dnd/5e-encounter-calculator): Rates D&D 5e encounters with the 2014 Dungeon Master's Guide XP table.
 
+## Student Tools
+
+GPA, final grades, attendance, exam planning, and flashcard practice.
+
+- [GPA Calculator](https://toolioz.com/students/gpa-calculator): Calculate a credit-weighted GPA on your school’s grading scale.
+- [Final Grade Calculator](https://toolioz.com/students/final-grade-calculator): Find the final exam score you need and see the range of possible course grades.
+- [Class Attendance Calculator](https://toolioz.com/students/attendance-calculator): See how many remaining classes you need to attend to finish at your attendance target.
+- [Exam Study Planner](https://toolioz.com/students/exam-study-planner): Turn a topic list and daily time budget into a study schedule with review time and a list of work that still needs a slot.
+- [Flashcard Practice](https://toolioz.com/students/flashcard-practice): Paste question and answer pairs, test yourself one card at a time, and retry the cards you missed.
+
 ## Makers, Craft, Kitchen, Music & Home Calculators
 
 Client-side knitting, yarn, 3D filament, baking, coffee, BPM, aquarium, lumber, and electronics calculators.
@@ -195,6 +205,12 @@ Client-side knitting, yarn, 3D filament, baking, coffee, BPM, aquarium, lumber, 
 - [Roman Numeral Date Converter](https://toolioz.com/converters/roman-numeral-date): Converts dates to Roman numerals with a tattoo-style preview and PNG export.
 - [Morse Code Translator](https://toolioz.com/converters/morse-code-translator): Encodes and decodes Morse, then plays the pattern as audio in the browser.
 - [Barbell Plate Calculator](https://toolioz.com/converters/barbell-plate-calculator): Splits a target weight across plates on a kg or lb bar and draws the loaded bar.
+- [Data Transfer Time Calculator](https://toolioz.com/converters/data-transfer-time-calculator): Estimate download or upload time from file size and speed, using Mbps, MB/s, or binary units.
+- [Time Duration Calculator](https://toolioz.com/converters/time-duration-calculator): Find the hours and minutes between two clock times, including overnight intervals.
+- [Number Base Converter](https://toolioz.com/converters/number-base-converter): Convert whole numbers between binary, octal, decimal, and hexadecimal without rounding.
+- [Date Difference Calculator](https://toolioz.com/converters/date-difference-calculator): Count calendar days, weekdays, and weekend days between two dates.
+- [Running Pace Calculator](https://toolioz.com/converters/running-pace-calculator): Find average pace in kilometers and miles, average speed, and 5K and 10K times at that pace.
+- [Trip Fuel Cost Calculator](https://toolioz.com/converters/trip-fuel-cost-calculator): Estimate fuel needed for a drive, total cost, and each traveler’s share.
 
 ## Everyday Identity & Document Utilities
 

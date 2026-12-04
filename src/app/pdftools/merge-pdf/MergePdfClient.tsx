@@ -1,5 +1,7 @@
 'use client';
 
+
+import { useSiteLocale } from '@/components/layout/SiteLocale';
 import React, { useRef, useState } from 'react';
 import { Footer } from '@/components/layout/Footer';
 import { Card } from '@/components/ui/Card';
@@ -52,6 +54,7 @@ const FAQS = [
 ];
 
 export default function MergePdfClient() {
+  const { locale, text } = useSiteLocale();
   const [files, setFiles] = useState<FileItem[]>([]);
   const [isMerging, setIsMerging] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -119,12 +122,12 @@ export default function MergePdfClient() {
     <div className="min-h-screen bg-[var(--bg-primary)]">
       <header className="border-b border-[var(--border)] bg-red-50/50 px-4 py-5 text-center sm:py-7">
         <div className="container">
-          <div className="mb-2 inline-flex rounded-full border border-red-200 bg-red-100 px-3 py-1 text-xs font-bold text-red-700">PDF Suite Professional</div>
+          <div className="mb-2 inline-flex rounded-full border border-red-200 bg-red-100 px-3 py-1 text-xs font-bold text-red-700">{text("PDF Suite Professional")}</div>
           <h1 className="mb-2 text-2xl font-black tracking-tight sm:text-3xl">
-            Merge <span className="text-[#ef4444]">PDF</span> Files
+            {locale === 'en' ? <>Merge <span className="text-[#ef4444]">PDF</span> Files</> : text('Merge PDF Files')}
           </h1>
           <p className="mx-auto max-w-[700px] text-sm leading-6 text-[var(--text-secondary)] sm:text-base">
-            PDF files are combined in the selected order into one PDF. The files are not uploaded.
+            {text("PDF files are combined in the selected order into one PDF. The files are not uploaded.")}
           </p>
         </div>
       </header>
@@ -145,18 +148,18 @@ export default function MergePdfClient() {
                 <div className="mb-8 flex h-[100px] w-[100px] items-center justify-center rounded-full bg-white text-[#ef4444]">
                   <FileUp size={48} />
                 </div>
-                <h3 className="mb-2 text-[1.5rem] font-extrabold">Select PDF Files</h3>
-                <p className="mb-10 text-[var(--text-secondary)]">or click to browse your documents</p>
+                <h3 className="mb-2 text-[1.5rem] font-extrabold">{text("Select PDF Files")}</h3>
+                <p className="mb-10 text-[var(--text-secondary)]">{text("or click to browse your documents")}</p>
                 <Button size="lg" className="!rounded-full !bg-[#ef4444] !px-8" onClick={() => fileInputRef.current?.click()}>
-                  <Plus size={20} /> Choose Files
+                  <Plus size={20} />{' '}{text("Choose Files")}
                 </Button>
               </div>
             ) : (
               <div className="flex flex-col gap-8">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-[1.25rem] font-extrabold">Selected Files ({files.length})</h3>
+                  <h3 className="text-[1.25rem] font-extrabold">{text('Selected Files ({count})').replace('{count}', String(files.length))}</h3>
                   <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
-                    <Plus size={16} /> Add More
+                    <Plus size={16} />{' '}{text("Add More")}
                   </Button>
                 </div>
 
@@ -169,7 +172,7 @@ export default function MergePdfClient() {
                         <span className="text-[0.9375rem] font-bold">{file.name}</span>
                         <span className="text-[0.75rem] text-[var(--text-secondary)]">{file.size}</span>
                       </div>
-                      <button className="text-[var(--text-tertiary)] transition-colors duration-200 hover:text-[#ef4444]" onClick={() => removeFile(file.id)}>
+                      <button aria-label={text('Remove {file}').replace('{file}', () => file.name)} className="text-[var(--text-tertiary)] transition-colors duration-200 hover:text-[#ef4444]" onClick={() => removeFile(file.id)}>
                         <X size={16} />
                       </button>
                     </div>
@@ -177,19 +180,19 @@ export default function MergePdfClient() {
                 </div>
 
                 {errorMessage && (
-                  <p className="mt-4 font-semibold text-[var(--error)]">{errorMessage}</p>
+                  <p className="mt-4 font-semibold text-[var(--error)]">{text(errorMessage)}</p>
                 )}
 
                 {result && (
                   <div className="mt-4 rounded-xl bg-[rgba(16,185,129,0.12)] p-3 font-semibold text-[var(--text-primary)]">
-                    Successfully merged {result.mergedCount} files.
+                    {text('Successfully merged {count} files.').replace('{count}', String(result.mergedCount))}
                   </div>
                 )}
 
                 <div className="mt-4 flex flex-col items-center justify-between gap-6 border-t border-[var(--border)] pt-8 md:flex-row md:gap-0">
                   <div className="flex items-center gap-3 text-[0.875rem] text-[var(--text-secondary)]">
                     <ArrowDownWideNarrow size={20} />
-                    <span>Files will be merged in the order shown above.</span>
+                    <span>{text("Files will be merged in the order shown above.")}</span>
                   </div>
                   <div className="flex w-full justify-end gap-3 md:w-auto">
                     <Button
@@ -201,11 +204,11 @@ export default function MergePdfClient() {
                       {isMerging ? (
                         <>
                           <Loader2 className="mr-2.5 animate-spin" size={20} />
-                          Merging Files...
+                          {text("Merging Files...")}
                         </>
                       ) : (
                         <>
-                          Merge PDF Now
+                          {text("Merge PDF Now")}
                           <Zap className="ml-2.5" size={20} />
                         </>
                       )}
@@ -213,7 +216,7 @@ export default function MergePdfClient() {
                     {result && (
                       <Button size="lg" variant="outline" onClick={downloadResult} className="w-full md:w-auto !h-14 sm:!h-16">
                         <Download className="mr-2.5" size={20} />
-                        Download
+                        {text("Download")}
                       </Button>
                     )}
                   </div>
@@ -226,17 +229,16 @@ export default function MergePdfClient() {
             <div className="flex items-start gap-4 max-w-[300px]">
               <ShieldCheck size={32} className="text-[#ef4444] shrink-0" />
               <div>
-                <h5 className="mb-2 font-bold text-[1.125rem]">Validated Uploads</h5>
-                <p className="text-[0.875rem] text-[var(--text-secondary)]">Each file is validated as PDF with clear limits and structured error handling.</p>
+                <h5 className="mb-2 font-bold text-[1.125rem]">{text("Validated Uploads")}</h5>
+                <p className="text-[0.875rem] text-[var(--text-secondary)]">{text("Each file is validated as PDF with clear limits and structured error handling.")}</p>
               </div>
             </div>
             <div className="flex items-start gap-4 max-w-[300px]">
               <Zap size={32} className="text-[#ef4444] shrink-0" />
               <div>
-                <h5 className="mb-2 font-bold text-[1.125rem]">In-browser merge</h5>
+                <h5 className="mb-2 font-bold text-[1.125rem]">{text("In-browser merge")}</h5>
                 <p className="text-[0.875rem] text-[var(--text-secondary)]">
-                  pdf-lib runs locally so files stay on your device and the Worker never processes
-                  uploads.
+                  {text("pdf-lib runs locally so files stay on your device and the Worker never processes uploads.")}
                 </p>
               </div>
             </div>
@@ -250,27 +252,26 @@ export default function MergePdfClient() {
             <div className="mb-6 text-[#ef4444]">
               <FileText size={32} />
             </div>
-            <h4 className="mb-4 text-[1.25rem] font-bold">Why Merge PDFs?</h4>
+            <h4 className="mb-4 text-[1.25rem] font-bold">{text("Why Merge PDFs?")}</h4>
             <p className="leading-[1.6] text-[var(--text-secondary)]">
-              Combine reports, invoices, or contracts into one clean file for faster sharing and simpler document
-              management.
+              {text("Combine reports, invoices, or contracts into one clean file for faster sharing and simpler document management.")}
             </p>
           </div>
           <div>
             <div className="mb-6 text-[#ef4444]">
               <ShieldCheck size={32} />
             </div>
-            <h4 className="mb-4 text-[1.25rem] font-bold">Safer Processing</h4>
+            <h4 className="mb-4 text-[1.25rem] font-bold">{text("Safer Processing")}</h4>
             <p className="leading-[1.6] text-[var(--text-secondary)]">
-              The merge pipeline validates each file and rejects invalid or encrypted uploads with clear messages.
+              {text("The merge pipeline validates each file and rejects invalid or encrypted uploads with clear messages.")}
             </p>
           </div>
           <div>
             <div className="mb-6 text-[#ef4444]">
               <ArrowDownWideNarrow size={32} />
             </div>
-            <h4 className="mb-4 text-[1.25rem] font-bold">Exact Ordering</h4>
-            <p className="leading-[1.6] text-[var(--text-secondary)]">The output PDF follows the selected file order, page for page.</p>
+            <h4 className="mb-4 text-[1.25rem] font-bold">{text("Exact Ordering")}</h4>
+            <p className="leading-[1.6] text-[var(--text-secondary)]">{text("The output PDF follows the selected file order, page for page.")}</p>
           </div>
         </div>
       </section>

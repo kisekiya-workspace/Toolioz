@@ -5,13 +5,20 @@ import NextLink from 'next/link';
 import Image from 'next/image';
 import { ShieldCheck, Mail, Sparkles, Terminal, FileText, Calculator, Gamepad2, Hammer } from 'lucide-react';
 import { ToolPublisherArticle } from '@/components/content/ToolPublisherArticle';
+import { localizedLink } from '@/lib/localized-routes';
+import { localizedPageCopy } from '@/lib/localized-copy';
+import { useSiteLocale } from './SiteLocale';
 
-function Link(props: React.ComponentProps<typeof NextLink>) {
-  return <NextLink prefetch={false} {...props} />;
+function Link({ href, children, ...props }: React.ComponentProps<typeof NextLink>) {
+  const { locale, text } = useSiteLocale();
+  const path = typeof href === 'string' ? href : undefined;
+  const label = typeof children === 'string' ? (path && path !== '/' ? localizedPageCopy(locale, path)?.title ?? text(children) : text(children)) : children;
+  return <NextLink prefetch={false} href={path ? localizedLink(locale, path) : href} {...props}>{label}</NextLink>;
 }
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
+  const { text } = useSiteLocale();
 
   return (
     <>
@@ -36,14 +43,14 @@ export function Footer() {
             </Link>
             <span className="hidden sm:inline-block text-zinc-300 dark:text-zinc-700">•</span>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-lg leading-relaxed">
-              Calculators and file tools with documented formulas. Inputs stay in the browser when a page says so.
+              {text("Calculators and file tools with documented formulas. Inputs stay in the browser when a page says so.")}
             </p>
           </div>
 
           <div className="flex items-center gap-2">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-[#f2f2f2] px-3 py-1 text-[11px] font-normal text-[#4d4d4d] dark:bg-[#171717] dark:text-[#a1a1a1]">
               <span className="size-2.5 rounded-full bg-[#45A557]" />
-              <span>Tool inputs stay local where stated</span>
+              <span>{text("Tool inputs stay local where stated")}</span>
             </div>
           </div>
         </div>
@@ -55,10 +62,10 @@ export function Footer() {
           <div className="flex flex-col gap-2.5">
             <h4 className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-[#171717] dark:text-[#ededed]">
               <Calculator size={13} className="text-blue-600 dark:text-blue-400" />
-              Finance Suite
+              {text('Finance Suite')}
             </h4>
             <Link href="/finance" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
-              Finance Hub
+              {text("Finance Hub")}
             </Link>
             <Link href="/finance/sip-calculator" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
               SIP Calculator
@@ -90,10 +97,10 @@ export function Footer() {
           <div className="flex flex-col gap-2.5">
             <h4 className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-[#171717] dark:text-[#ededed]">
               <Terminal size={13} className="text-amber-600 dark:text-amber-400" />
-              Dev Tools
+              {text('Dev Tools')}
             </h4>
             <Link href="/devtools" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
-              Developer Hub
+              {text("Developer Hub")}
             </Link>
             <Link href="/devtools/json-formatter" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
               JSON Formatter
@@ -122,41 +129,41 @@ export function Footer() {
           <div className="flex flex-col gap-2.5">
             <h4 className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-[#171717] dark:text-[#ededed]">
               <FileText size={13} className="text-red-600 dark:text-red-400" />
-              PDF & Studio
+              {text("PDF & Studio")}
             </h4>
             <Link href="/pdftools" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
-              PDF Utilities Hub
+              {text("PDF Utilities Hub")}
             </Link>
             <Link href="/pdftools/merge-pdf" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
-              Merge Multiple PDFs
+              {text("Merge Multiple PDFs")}
             </Link>
             <Link href="/pdftools/split-pdf" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
-              Split PDF
+              {text("Split PDF")}
             </Link>
             <Link href="/pdftools/image-to-pdf" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
-              Images to PDF
+              {text("Images to PDF")}
             </Link>
             <Link href="/pdftools/pdf-to-image" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
-              PDF to Images
+              {text("PDF to Images")}
             </Link>
             <Link href="/pdftools/pdf-to-word" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
-              PDF to Word
+              {text("PDF to Word")}
             </Link>
             <Link href="/design/background-remover" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
-              Background remover
+              {text("Background remover")}
             </Link>
             <Link href="/biodata" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
-              Marriage Biodata Studio
+              {text("Marriage Biodata Studio")}
             </Link>
           </div>
 
           <div className="flex flex-col gap-2.5">
             <h4 className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-[#171717] dark:text-[#ededed]">
               <Gamepad2 size={13} className="text-emerald-600 dark:text-emerald-400" />
-              Gaming
+              {text("Gaming")}
             </h4>
             <Link href="/gaming" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
-              Gaming Hub
+              {text("Gaming Hub")}
             </Link>
             <Link href="/minecraft/circle-generator" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
               Minecraft Circle Generator
@@ -178,10 +185,10 @@ export function Footer() {
             </Link>
             <h4 className="mt-4 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-[#171717] dark:text-[#ededed]">
               <Hammer size={13} className="text-pink-600 dark:text-pink-400" />
-              Makers
+              {text("Makers")}
             </h4>
             <Link href="/makers" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
-              Makers Hub
+              {text("Makers Hub")}
             </Link>
             <Link href="/craft/knitting-gauge-calculator" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
               Knitting Gauge
@@ -207,44 +214,44 @@ export function Footer() {
           <div className="flex flex-col gap-2.5">
             <h4 className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-[#171717] dark:text-[#ededed]">
               <Sparkles size={13} className="text-purple-600 dark:text-purple-400" />
-              Guides
+              {text("Guides")}
             </h4>
             <Link href="/blog" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
-              Guides
+              {text("Guides")}
             </Link>
             <Link href="/how-to" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
-              Step-by-Step How-To
+              {text("Step-by-Step How-To")}
             </Link>
             <Link href="/how-to/calculate-sip-returns" className="text-xs text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100 transition-colors truncate">
-              Calculate SIP Returns
+              {text("Calculate SIP Returns")}
             </Link>
             <Link href="/how-to/format-json-and-fix-errors" className="text-xs text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100 transition-colors truncate">
-              Format JSON
+              {text("Format JSON")}
             </Link>
             <Link href="/how-to/reduce-home-loan-interest" className="text-xs text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100 transition-colors truncate">
-              Reduce home-loan interest
+              {text("Reduce home-loan interest")}
             </Link>
           </div>
 
           {/* Column 5: Company & Support */}
           <div className="flex flex-col gap-2.5">
             <h4 className="text-[11px] font-medium uppercase tracking-wider text-[#171717] dark:text-[#ededed]">
-              Company & Legal
+              {text("Company & Legal")}
             </h4>
             <Link href="/about" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
-              About Toolioz
+              {text("About Toolioz")}
             </Link>
             <Link href="/privacy-policy" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
-              Privacy Policy
+              {text("Privacy Policy")}
             </Link>
             <Link href="/terms" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
-              Terms of Service
+              {text("Terms of Service")}
             </Link>
             <Link href="/third-party-licenses" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
-              Third-Party Licenses
+              {text("Third-Party Licenses")}
             </Link>
             <Link href="/contact" className="text-xs text-[#8f8f8f] hover:text-[#171717] dark:text-[#8f8f8f] dark:hover:text-[#ededed]">
-              Contact & Feedback
+              {text("Contact & Feedback")}
             </Link>
             <a
               href="mailto:support@toolioz.com"
@@ -262,10 +269,10 @@ export function Footer() {
           <div className="flex items-center gap-4 text-zinc-400">
             <span className="flex items-center gap-1">
               <ShieldCheck size={13} className="text-[#45A557]" />
-              <span>Local processing where labelled</span>
+              <span>{text("Local processing where labelled")}</span>
             </span>
             <span>•</span>
-            <Link href="/privacy-policy" className="hover:text-zinc-700 dark:hover:text-zinc-200">Privacy details</Link>
+            <Link href="/privacy-policy" className="hover:text-zinc-700 dark:hover:text-zinc-200">{text("Privacy details")}</Link>
           </div>
         </div>
 

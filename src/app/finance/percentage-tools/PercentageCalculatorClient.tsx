@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, Calculator, RotateCcw, ShieldCheck } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
+import { useSiteLocale } from '@/components/layout/SiteLocale';
+import { locales } from '@/lib/localized-routes';
 import type { PercentageToolKind } from './percentage-tool-data';
 
 const formatNumber = (value: number, digits = 4) =>
@@ -22,6 +24,7 @@ const presets: Record<PercentageToolKind, [number, number, number]> = {
 };
 
 export default function PercentageCalculatorClient({ kind }: { kind: PercentageToolKind }) {
+  const { locale, copy: { percentage: copy }, text } = useSiteLocale();
   const [a, setA] = useState(presets[kind][0]);
   const [b, setB] = useState(presets[kind][1]);
   const [c, setC] = useState(presets[kind][2]);
@@ -157,8 +160,8 @@ export default function PercentageCalculatorClient({ kind }: { kind: PercentageT
   const fieldLabels =
     kind === 'percentage'
       ? basicMode === 'of'
-        ? ['Percentage', 'Number']
-        : ['Part (X)', 'Whole (Y)']
+        ? [copy.rate, copy.number]
+        : [copy.part, copy.whole]
       : kind === 'change'
       ? ['Original value', 'New value']
       : kind === 'reverse'
@@ -174,7 +177,7 @@ export default function PercentageCalculatorClient({ kind }: { kind: PercentageT
       : ['Original price', 'Discount rate'];
 
   return (
-    <section aria-label="Percentage calculator" className="mx-auto max-w-6xl px-4 pb-14 sm:px-6">
+    <section aria-label={text('Enter Known Values')} className="mx-auto max-w-6xl px-4 pb-14 sm:px-6">
       <div className="grid items-stretch gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(340px,0.92fr)] lg:gap-8">
         {/* Left Inputs Card */}
         <Card className="p-6 sm:p-8 space-y-6">
@@ -184,7 +187,7 @@ export default function PercentageCalculatorClient({ kind }: { kind: PercentageT
                 <Calculator size={16} />
               </span>
               <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                Enter Known Values
+                {text('Enter Known Values')}
               </h2>
             </div>
             <button
@@ -192,7 +195,7 @@ export default function PercentageCalculatorClient({ kind }: { kind: PercentageT
               className="flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 transition cursor-pointer"
               type="button"
             >
-              <RotateCcw size={13} /> Reset
+              <RotateCcw size={13} /> {text('Reset')}
             </button>
           </div>
 
@@ -201,6 +204,7 @@ export default function PercentageCalculatorClient({ kind }: { kind: PercentageT
               <div className="grid grid-cols-2 rounded-xl bg-zinc-100 dark:bg-zinc-800/80 p-1 border border-zinc-200 dark:border-zinc-700">
                 <button
                   type="button"
+                  aria-pressed={basicMode === 'of'}
                   onClick={() => setBasicMode('of')}
                   className={`rounded-lg px-3 py-2 text-xs font-bold transition cursor-pointer ${
                     basicMode === 'of'
@@ -208,10 +212,11 @@ export default function PercentageCalculatorClient({ kind }: { kind: PercentageT
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100'
                   }`}
                 >
-                  What is P% of N?
+                  {copy.of}
                 </button>
                 <button
                   type="button"
+                  aria-pressed={basicMode === 'ratio'}
                   onClick={() => setBasicMode('ratio')}
                   className={`rounded-lg px-3 py-2 text-xs font-bold transition cursor-pointer ${
                     basicMode === 'ratio'
@@ -219,7 +224,7 @@ export default function PercentageCalculatorClient({ kind }: { kind: PercentageT
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100'
                   }`}
                 >
-                  X is what % of Y?
+                  {copy.ratio}
                 </button>
               </div>
             )}
@@ -287,16 +292,18 @@ export default function PercentageCalculatorClient({ kind }: { kind: PercentageT
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
                 <Input
-                  label={fieldLabels[0]}
+                  label={text(fieldLabels[0])}
                   type="number"
+                  dir="ltr"
                   inputMode="decimal"
                   value={a}
                   onChange={(e) => setA(Number(e.target.value))}
                   suffix={kind === 'percentage' && basicMode === 'of' ? '%' : undefined}
                 />
                 <Input
-                  label={fieldLabels[1]}
+                  label={text(fieldLabels[1])}
                   type="number"
+                  dir="ltr"
                   inputMode="decimal"
                   value={b}
                   onChange={(e) => setB(Number(e.target.value))}
@@ -307,7 +314,7 @@ export default function PercentageCalculatorClient({ kind }: { kind: PercentageT
 
             {kind === 'discount' && (
               <Input
-                label="Tax rate (optional)"
+                label={text('Tax rate (optional)')}
                 type="number"
                 inputMode="decimal"
                 value={c}
@@ -353,7 +360,7 @@ export default function PercentageCalculatorClient({ kind }: { kind: PercentageT
               <div className="flex items-center gap-2.5">
                 <ShieldCheck size={16} className="text-emerald-600 dark:text-emerald-400" />
                 <span className="font-semibold text-emerald-950 dark:text-emerald-200">
-                  Calculated in this tab
+                  {text('Calculated in this tab')}
                 </span>
               </div>
             </div>
@@ -361,10 +368,10 @@ export default function PercentageCalculatorClient({ kind }: { kind: PercentageT
         </Card>
 
         {/* Right Result Card (Solid IDE-Grade Dark Surface) */}
-        <div className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-zinc-900 p-6 sm:p-8 text-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
+        <div role="status" className="flex min-w-0 flex-col justify-between rounded-2xl border border-zinc-200 bg-zinc-900 p-6 sm:p-8 text-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
           {'error' in calculation ? (
             <div className="my-auto rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs leading-relaxed text-amber-200">
-              {calculation.error}
+              {kind === 'percentage' ? copy.zero : text(calculation.error ?? '')}
             </div>
           ) : (
             <>
@@ -375,19 +382,18 @@ export default function PercentageCalculatorClient({ kind }: { kind: PercentageT
                   ) : (
                     <ArrowUpRight size={16} />
                   )}
-                  <span>Calculated Result</span>
+                  <span>{locale === 'en' ? 'Calculated Result' : copy.result}</span>
                 </div>
 
                 <p className="text-xs font-medium text-zinc-400">
-                  {calculation.label}
+                  {locale === 'en' || kind !== 'percentage' ? text(calculation.label ?? '') : copy[basicMode]}
                 </p>
 
                 <p className="mt-2 text-4xl sm:text-5xl font-black tracking-tight text-white font-mono">
-                  {formatNumber(calculation.result)}
-                  {calculation.suffix}
+                  <bdi>{locale === 'en' ? formatNumber(calculation.result) : new Intl.NumberFormat(locales[locale].lang, { maximumFractionDigits: 4 }).format(calculation.result)}{calculation.suffix}</bdi>
                 </p>
 
-                <code className="mt-5 block rounded-xl border border-zinc-800 bg-zinc-950/60 px-4 py-3 font-mono text-xs leading-relaxed text-blue-300">
+                <code dir="ltr" className="mt-5 block rounded-xl border border-zinc-800 bg-zinc-950/60 px-4 py-3 font-mono text-xs leading-relaxed text-blue-300">
                   {calculation.working}
                 </code>
               </div>
@@ -396,7 +402,7 @@ export default function PercentageCalculatorClient({ kind }: { kind: PercentageT
                 {calculation.stats?.map(([label, value]) => (
                   <div key={label}>
                     <dt className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-                      {label}
+                      {text(label)}
                     </dt>
                     <dd className="mt-1 text-sm font-bold text-white font-mono">
                       {value}

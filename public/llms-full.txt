@@ -1325,6 +1325,105 @@
 
 ---
 
+### Data Transfer Time Calculator
+- **Canonical URL**: https://toolioz.com/converters/data-transfer-time-calculator
+- **Markdown Endpoint**: https://toolioz.com/converters/data-transfer-time-calculator.md
+- **Category**: makers
+- **Description**: Estimate download or upload time from file size and speed, using Mbps, MB/s, or binary units.
+- **Processing Mode**: 100% Client-Side In-Browser
+
+---
+
+### Time Duration Calculator
+- **Canonical URL**: https://toolioz.com/converters/time-duration-calculator
+- **Markdown Endpoint**: https://toolioz.com/converters/time-duration-calculator.md
+- **Category**: makers
+- **Description**: Find the hours and minutes between two clock times, including overnight intervals.
+- **Processing Mode**: 100% Client-Side In-Browser
+
+---
+
+### Number Base Converter
+- **Canonical URL**: https://toolioz.com/converters/number-base-converter
+- **Markdown Endpoint**: https://toolioz.com/converters/number-base-converter.md
+- **Category**: makers
+- **Description**: Convert whole numbers between binary, octal, decimal, and hexadecimal without rounding.
+- **Processing Mode**: 100% Client-Side In-Browser
+
+---
+
+### Date Difference Calculator
+- **Canonical URL**: https://toolioz.com/converters/date-difference-calculator
+- **Markdown Endpoint**: https://toolioz.com/converters/date-difference-calculator.md
+- **Category**: makers
+- **Description**: Count calendar days, weekdays, and weekend days between two dates.
+- **Processing Mode**: 100% Client-Side In-Browser
+
+---
+
+### Running Pace Calculator
+- **Canonical URL**: https://toolioz.com/converters/running-pace-calculator
+- **Markdown Endpoint**: https://toolioz.com/converters/running-pace-calculator.md
+- **Category**: makers
+- **Description**: Find average pace in kilometers and miles, average speed, and 5K and 10K times at that pace.
+- **Processing Mode**: 100% Client-Side In-Browser
+
+---
+
+### Trip Fuel Cost Calculator
+- **Canonical URL**: https://toolioz.com/converters/trip-fuel-cost-calculator
+- **Markdown Endpoint**: https://toolioz.com/converters/trip-fuel-cost-calculator.md
+- **Category**: makers
+- **Description**: Estimate fuel needed for a drive, total cost, and each traveler’s share.
+- **Processing Mode**: 100% Client-Side In-Browser
+
+---
+
+### GPA Calculator
+- **Canonical URL**: https://toolioz.com/students/gpa-calculator
+- **Markdown Endpoint**: https://toolioz.com/students/gpa-calculator.md
+- **Category**: students
+- **Description**: Calculate a credit-weighted GPA on your school’s grading scale.
+- **Processing Mode**: 100% Client-Side In-Browser
+
+---
+
+### Final Grade Calculator
+- **Canonical URL**: https://toolioz.com/students/final-grade-calculator
+- **Markdown Endpoint**: https://toolioz.com/students/final-grade-calculator.md
+- **Category**: students
+- **Description**: Find the final exam score you need and see the range of possible course grades.
+- **Processing Mode**: 100% Client-Side In-Browser
+
+---
+
+### Class Attendance Calculator
+- **Canonical URL**: https://toolioz.com/students/attendance-calculator
+- **Markdown Endpoint**: https://toolioz.com/students/attendance-calculator.md
+- **Category**: students
+- **Description**: See how many remaining classes you need to attend to finish at your attendance target.
+- **Processing Mode**: 100% Client-Side In-Browser
+
+---
+
+### Exam Study Planner
+- **Canonical URL**: https://toolioz.com/students/exam-study-planner
+- **Markdown Endpoint**: https://toolioz.com/students/exam-study-planner.md
+- **Category**: students
+- **Description**: Turn a topic list and daily time budget into a study schedule with review time and a list of work that still needs a slot.
+- **Processing Mode**: 100% Client-Side In-Browser
+
+---
+
+### Flashcard Practice
+- **Canonical URL**: https://toolioz.com/students/flashcard-practice
+- **Markdown Endpoint**: https://toolioz.com/students/flashcard-practice.md
+- **Category**: students
+- **Description**: Paste question and answer pairs, test yourself one card at a time, and retry the cards you missed.
+- **Processing Mode**: 100% Client-Side In-Browser
+
+---
+
 ### Biodata Generator
 - **Canonical URL**: https://toolioz.com/biodata
 - **Markdown Endpoint**: https://toolioz.com/biodata.md

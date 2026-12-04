@@ -10,13 +10,13 @@ export const metadata: Metadata = {
   keywords:
     'PDF to image converter, export pdf to png online, convert pdf to jpg high quality, extract images from pdf, free pdf to image tool',
   alternates: {
-    canonical: 'https://toolioz.com/pdftools/pdf-to-image',
+    canonical: 'https://toolioz.com/en/pdftools/pdf-to-image',
   },
   openGraph: {
     title: 'PDF to Image Converter | Toolioz',
     description:
       'Transform PDF pages into professional PNG or JPEG images with adjustable resolution.',
-    url: 'https://toolioz.com/pdftools/pdf-to-image',
+    url: 'https://toolioz.com/en/pdftools/pdf-to-image',
     type: 'website',
     images: [
       {
@@ -46,7 +46,7 @@ export default function PDFToImagePage() {
     applicationCategory: 'DesignApplication',
     operatingSystem: 'All',
     isAccessibleForFree: true,
-    url: 'https://toolioz.com/pdftools/pdf-to-image',
+    url: 'https://toolioz.com/en/pdftools/pdf-to-image',
     provider: {
       '@type': 'Organization',
       name: 'Toolioz',

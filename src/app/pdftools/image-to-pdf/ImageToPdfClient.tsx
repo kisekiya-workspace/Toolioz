@@ -1,5 +1,7 @@
 'use client';
 
+
+import { useSiteLocale } from '@/components/layout/SiteLocale';
 import React, { useEffect, useRef, useState } from 'react';
 import { Footer } from '@/components/layout/Footer';
 import { Card } from '@/components/ui/Card';
@@ -46,6 +48,7 @@ const FAQS = [
 ];
 
 export default function ImageToPdfClient() {
+  const { text } = useSiteLocale();
   const [images, setImages] = useState<ImageFileItem[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -175,13 +178,13 @@ export default function ImageToPdfClient() {
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <header className="mb-5 text-center">
           <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-cyan-200 bg-cyan-100 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-cyan-800">
-            <ShieldCheck className="w-3.5 h-3.5" /> Conversion stays in this tab
+            <ShieldCheck className="w-3.5 h-3.5" />{' '}{text("Conversion stays in this tab")}
           </div>
           <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            Image to PDF Converter
+            {text("Image to PDF Converter")}
           </h1>
           <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
-            JPG, PNG, and WebP images are placed in one PDF in the selected order. The files are not uploaded.
+            {text("JPG, PNG, and WebP images are placed in one PDF in the selected order. The files are not uploaded.")}
           </p>
         </header>
 
@@ -204,13 +207,13 @@ export default function ImageToPdfClient() {
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-200 bg-cyan-100 text-cyan-700">
               <FileUp className="w-7 h-7" />
             </div>
-            <p className="mb-1 text-lg font-bold text-slate-900">Click to upload image files</p>
-            <p className="text-xs text-slate-400">Supports JPG, PNG, WebP, GIF, and BMP formats</p>
+            <p className="mb-1 text-lg font-bold text-slate-900">{text("Click to upload image files")}</p>
+            <p className="text-xs text-slate-400">{text("Supports JPG, PNG, WebP, GIF, and BMP formats")}</p>
           </div>
 
           {errorMessage && (
             <div className="mt-4 p-4 rounded-xl bg-red-950/80 border border-red-800 text-red-300 text-sm font-semibold">
-              {errorMessage}
+              {text(errorMessage)}
             </div>
           )}
 
@@ -219,7 +222,7 @@ export default function ImageToPdfClient() {
             <div className="mt-8">
               <h2 className="text-sm font-bold uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-2">
                 <FileImage className="w-4 h-4 text-cyan-400" />
-                Selected Images ({images.length})
+                {text('Selected Images ({count})').replace('{count}', String(images.length))}
               </h2>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
@@ -239,7 +242,7 @@ export default function ImageToPdfClient() {
                     <button
                       onClick={() => removeImage(item.id)}
                       className="absolute right-3 top-3 rounded-full bg-white/90 p-1 text-slate-500 hover:bg-red-50 hover:text-red-600"
-                      title="Remove image"
+                      title={text("Remove image")}
                       disabled={isProcessing}
                     >
                       <X className="w-4 h-4" />
@@ -254,7 +257,7 @@ export default function ImageToPdfClient() {
                   variant="outline"
                   className="border-slate-700 text-slate-200 hover:bg-slate-800 flex items-center gap-2"
                 >
-                  <Plus className="w-4 h-4" /> Add More Images
+                  <Plus className="w-4 h-4" />{' '}{text("Add More Images")}
                 </Button>
 
                 <Button
@@ -265,12 +268,12 @@ export default function ImageToPdfClient() {
                   {isProcessing ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      Generating PDF...
+                      {text("Generating PDF...")}
                     </>
                   ) : (
                     <>
                       <Sparkles className="w-4 h-4" />
-                      Convert to PDF
+                      {text("Convert to PDF")}
                     </>
                   )}
                 </Button>
@@ -281,16 +284,16 @@ export default function ImageToPdfClient() {
           {/* Download Generated PDF */}
           {pdfBlobUrl && (
             <div className="mt-8 p-6 rounded-2xl bg-cyan-950/60 border border-cyan-500/40 text-center">
-              <h3 className="mb-2 text-lg font-bold text-slate-900">PDF Document Ready!</h3>
+              <h3 className="mb-2 text-lg font-bold text-slate-900">{text("PDF Document Ready!")}</h3>
               <p className="mb-4 text-sm text-slate-600">
-                Your images were merged into a PDF file locally in browser memory.
+                {text("Your images were merged into a PDF file locally in browser memory.")}
               </p>
               <a
                 href={pdfBlobUrl}
                 download={`images_doc_${Date.now()}.pdf`}
                 className="inline-flex items-center gap-2 rounded-xl bg-cyan-600 px-6 py-3 text-sm font-bold text-white hover:bg-cyan-700"
               >
-                <Download className="w-4 h-4" /> Download PDF File
+                <Download className="w-4 h-4" />{' '}{text("Download PDF File")}
               </a>
             </div>
           )}

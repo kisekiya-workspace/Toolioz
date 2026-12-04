@@ -1,5 +1,6 @@
 'use client';
 
+import { useSiteLocale } from '@/components/layout/SiteLocale';
 import React, { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -30,6 +31,7 @@ const FD_FAQS = [
 ];
 
 export default function FDClient() {
+  const { text } = useSiteLocale();
   const [principal, setPrincipal] = useState<number>(100000);
   const [rate, setRate] = useState<number>(7.1);
   const [years, setYears] = useState<number>(5);
@@ -55,11 +57,10 @@ export default function FDClient() {
       <div className={styles.wrapper}>
         <header className={styles.header}>
           <div className="container">
-            <h1 className={styles.title}>Fixed Deposit (FD) Calculator 2026</h1>
-            <p className={styles.subtitle}>A fixed deposit pays a stated annual rate for a fixed tenure. Maturity is principal plus compound interest at the selected frequency. Tax is not deducted.</p>
+            <h1 className={styles.title}>{text("Fixed Deposit (FD) Calculator 2026")}</h1>
+            <p className={styles.subtitle}>{text("A fixed deposit pays a stated annual rate for a fixed tenure. Maturity is principal plus compound interest at the selected frequency. Tax is not deducted.")}</p>
             <div className="mx-auto mt-6 max-w-[700px] rounded-lg border border-[#fbbf24] bg-[#fffbeb] px-4 py-3 text-left text-[0.8rem] leading-[1.6] text-[#92400e]">
-              <strong>⚠️ Disclaimer:</strong> The 7.1% rate is an illustrative default. Maturity depends on the rate, tenure, and frequency entered. The result is before tax.
-            </div>
+              <strong>{text("⚠️ Disclaimer:")}</strong> {text("The 7.1% rate is an illustrative default. Maturity depends on the rate, tenure, and frequency entered. The result is before tax.")} </div>
           </div>
         </header>
 
@@ -68,37 +69,37 @@ export default function FDClient() {
             <Card className={styles.inputCard}>
               <div className={styles.inputGroup}>
                 <Input 
-                  label="Deposit Amount" 
+                  label={text("Deposit Amount")}
                   type="number" 
                   value={principal} 
                   onChange={(e) => setPrincipal(Number(e.target.value))}
                   prefix="₹"
                 />
                 <Input 
-                  label="Annual Interest Rate (%)" 
+                  label={text("Annual Interest Rate (%)")}
                   type="number" 
                   value={rate} 
                   onChange={(e) => setRate(Number(e.target.value))}
                   suffix="%"
                 />
                 <Input 
-                  label="Tenure (Years)" 
+                  label={text("Tenure (Years)")}
                   type="number" 
                   value={years} 
                   onChange={(e) => setYears(Number(e.target.value))}
                   suffix="years"
                 />
                 <div className="flex flex-col gap-2">
-                  <label className="text-sm font-medium text-[var(--text-secondary)]">Compounding Frequency</label>
+                  <label className="text-sm font-medium text-[var(--text-secondary)]">{text("Compounding Frequency")}</label>
                   <select 
                     className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-primary)] px-3 py-3 text-base text-[var(--text-primary)] outline-none transition-all duration-200 focus:border-[var(--primary)]"
                     value={compoundFreq}
                     onChange={(e) => setCompoundFreq(Number(e.target.value))}
                   >
-                    <option value={1}>Annually</option>
-                    <option value={2}>Half-Yearly (Semi-Annual)</option>
-                    <option value={4}>Quarterly</option>
-                    <option value={12}>Monthly</option>
+                    <option value={1}>{text("Annually")}</option>
+                    <option value={2}>{text("Half-Yearly (Semi-Annual)")}</option>
+                    <option value={4}>{text("Quarterly")}</option>
+                    <option value={12}>{text("Monthly")}</option>
                   </select>
                 </div>
               </div>
@@ -106,15 +107,15 @@ export default function FDClient() {
 
             <div className={styles.resultCol}>
               <Card className="rounded-2xl border border-sky-500/30 bg-sky-700 dark:bg-[#1f2430] dark:border-[#333a4d] p-6 text-center text-white sm:p-8 relative">
-                <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-sky-100 dark:text-sky-400">Total Maturity Amount</h2>
+                <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-sky-100 dark:text-sky-400">{text("Total Maturity Amount")}</h2>
                 <div className={styles.resultValue}>{formatCurrency(result)}</div>
                 <div className={styles.stats}>
                   <div className={styles.statItem}>
-                    <span className={styles.statLabel}>Total Interest</span>
+                    <span className={styles.statLabel}>{text("Total Interest")}</span>
                     <span className={styles.statVal}>{formatCurrency(interestEarned)}</span>
                   </div>
                   <div className={styles.statItem}>
-                    <span className={styles.statLabel}>Investment</span>
+                    <span className={styles.statLabel}>{text("Investment")}</span>
                     <span className={styles.statVal}>{formatCurrency(principal)}</span>
                   </div>
                 </div>
@@ -123,16 +124,12 @@ export default function FDClient() {
                   className={styles.btn}
                   onClick={() => window.print()}
                 >
-                  <Printer className="mr-2 size-4" />
-                  Print this calculation
-                </Button>
+                  <Printer className="mr-2 size-4" />{text("Print this calculation")} </Button>
               </Card>
 
               <div className={styles.infoBox}>
                 <div className={`${styles.infoIcon} text-sky-700`}><Info size={20} /></div>
-                <p className={styles.infoText}>
-                  Maturity uses A = P(1 + r/n)^(nt). The starting frequency is quarterly, n = 4. Annual, half-yearly, and monthly are also available.
-                </p>
+                <p className={styles.infoText}>{text("Maturity uses A = P(1 + r/n)^(nt). The starting frequency is quarterly, n = 4. Annual, half-yearly, and monthly are also available.")} </p>
               </div>
 
               {/* TDS Warning */}
@@ -156,23 +153,22 @@ export default function FDClient() {
         <div className="mx-auto mt-12 max-w-[900px]">
           <Card className="!p-8 bg-[#f0f9ff]">
             <h2 className="mb-6 text-[1.4rem] font-bold text-[#0369a1] flex items-center gap-2">
-              <ShieldCheck className="text-[#0284c7]" /> What is left out of the maturity figure
-            </h2>
+              <ShieldCheck className="text-[#0284c7]" /> {text("What is left out of the maturity figure")} </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div>
-                <h3 className="mb-3 text-[1.05rem] font-bold text-[#0369a1]">Tax is not subtracted</h3>
+                <h3 className="mb-3 text-[1.05rem] font-bold text-[#0369a1]">{text("Tax is not subtracted")}</h3>
                 <ul className="flex flex-col gap-3 text-[0.875rem] leading-[1.6] text-[#0369a1]/80">
-                  <li><strong>Flag only:</strong> A note appears when total interest ÷ years is above ₹40,000.</li>
-                  <li><strong>No rate applied:</strong> 10% or 20% is not taken off the maturity amount.</li>
-                  <li><strong>No senior threshold:</strong> The comparison stays at ₹40,000.</li>
+                  <li><strong>{text("Flag only:")}</strong> {text("A note appears when total interest ÷ years is above ₹40,000.")}</li>
+                  <li><strong>{text("No rate applied:")}</strong> {text("10% or 20% is not taken off the maturity amount.")}</li>
+                  <li><strong>{text("No senior threshold:")}</strong> {text("The comparison stays at ₹40,000.")}</li>
                 </ul>
               </div>
               <div>
-                <h3 className="mb-3 text-[1.05rem] font-bold text-[#0369a1]">One deposit</h3>
+                <h3 className="mb-3 text-[1.05rem] font-bold text-[#0369a1]">{text("One deposit")}</h3>
                 <ul className="flex flex-col gap-3 text-[0.875rem] leading-[1.6] text-[#0369a1]/80">
-                  <li><strong>No ladder:</strong> Several maturity dates are not calculated.</li>
-                  <li><strong>No Section 80C:</strong> A tax-saver lock-in is not an input.</li>
-                  <li><strong>No post-tax yield:</strong> A 30% slab is not applied to the 7.1% default.</li>
+                  <li><strong>{text("No ladder:")}</strong> {text("Several maturity dates are not calculated.")}</li>
+                  <li><strong>{text("No Section 80C:")}</strong> {text("A tax-saver lock-in is not an input.")}</li>
+                  <li><strong>{text("No post-tax yield:")}</strong> {text("A 30% slab is not applied to the 7.1% default.")}</li>
                 </ul>
               </div>
             </div>
@@ -182,8 +178,8 @@ export default function FDClient() {
         {/* Real-World Tips Section */}
         <section className="mx-auto max-w-[900px] px-6 py-16">
           <div className="mb-10 text-center">
-            <h2 className="text-[1.8rem] font-black text-[var(--text-primary)]">How this FD maturity is built</h2>
-            <p className="mt-3 text-[1rem] text-[var(--text-secondary)]">The same compound-interest formula as the result above, with n chosen in the frequency list.</p>
+            <h2 className="text-[1.8rem] font-black text-[var(--text-primary)]">{text("How this FD maturity is built")}</h2>
+            <p className="mt-3 text-[1rem] text-[var(--text-secondary)]">{text("The same compound-interest formula as the result above, with n chosen in the frequency list.")}</p>
           </div>
           
           <div className="grid gap-6 md:grid-cols-2">
@@ -192,13 +188,13 @@ export default function FDClient() {
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
                   <BookOpen size={20} />
                 </div>
-                <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">Default example</h3>
+                <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">{text("Default example")}</h3>
               </div>
               <ul className="flex flex-col gap-3 text-[0.9rem] leading-[1.6] text-[var(--text-secondary)]">
-                <li className="flex gap-2"><span className="mt-1 shrink-0 text-sky-500">•</span><span><strong>Inputs:</strong> ₹1,00,000, 7.1% a year, 5 years, quarterly.</span></li>
-                <li className="flex gap-2"><span className="mt-1 shrink-0 text-sky-500">•</span><span><strong>Maturity:</strong> Near ₹1,42,175. Interest is about ₹42,175.</span></li>
-                <li className="flex gap-2"><span className="mt-1 shrink-0 text-sky-500">•</span><span><strong>Formula:</strong> A = P(1 + r/n)^(nt), with n = 4 and t = 5.</span></li>
-                <li className="flex gap-2"><span className="mt-1 shrink-0 text-sky-500">•</span><span><strong>Flag:</strong> ₹42,175 ÷ 5 is about ₹8,435, under ₹40,000, so the note stays hidden.</span></li>
+                <li className="flex gap-2"><span className="mt-1 shrink-0 text-sky-500">•</span><span><strong>{text("Inputs:")}</strong> {text("₹1,00,000, 7.1% a year, 5 years, quarterly.")}</span></li>
+                <li className="flex gap-2"><span className="mt-1 shrink-0 text-sky-500">•</span><span><strong>{text("Maturity:")}</strong> {text("Near ₹1,42,175. Interest is about ₹42,175.")}</span></li>
+                <li className="flex gap-2"><span className="mt-1 shrink-0 text-sky-500">•</span><span><strong>{text("Formula:")}</strong> {text("A = P(1 + r/n)^(nt), with n = 4 and t = 5.")}</span></li>
+                <li className="flex gap-2"><span className="mt-1 shrink-0 text-sky-500">•</span><span><strong>{text("Flag:")}</strong> {text("₹42,175 ÷ 5 is about ₹8,435, under ₹40,000, so the note stays hidden.")}</span></li>
               </ul>
             </div>
 
@@ -207,13 +203,13 @@ export default function FDClient() {
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
                   <TrendingUp size={20} />
                 </div>
-                <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">Frequency values</h3>
+                <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">{text("Frequency values")}</h3>
               </div>
               <ul className="flex flex-col gap-3 text-[0.9rem] leading-[1.6] text-[var(--text-secondary)]">
-                <li className="flex gap-2"><span className="mt-1 shrink-0 text-indigo-500">•</span><span><strong>Annual:</strong> n = 1.</span></li>
-                <li className="flex gap-2"><span className="mt-1 shrink-0 text-indigo-500">•</span><span><strong>Half-yearly:</strong> n = 2.</span></li>
-                <li className="flex gap-2"><span className="mt-1 shrink-0 text-indigo-500">•</span><span><strong>Quarterly:</strong> n = 4. This is the starting selection.</span></li>
-                <li className="flex gap-2"><span className="mt-1 shrink-0 text-indigo-500">•</span><span><strong>Monthly:</strong> n = 12.</span></li>
+                <li className="flex gap-2"><span className="mt-1 shrink-0 text-indigo-500">•</span><span><strong>{text("Annual:")}</strong> n = 1.</span></li>
+                <li className="flex gap-2"><span className="mt-1 shrink-0 text-indigo-500">•</span><span><strong>{text("Half-yearly:")}</strong> n = 2.</span></li>
+                <li className="flex gap-2"><span className="mt-1 shrink-0 text-indigo-500">•</span><span><strong>{text("Quarterly:")}</strong> {text("n = 4. This is the starting selection.")}</span></li>
+                <li className="flex gap-2"><span className="mt-1 shrink-0 text-indigo-500">•</span><span><strong>{text("Monthly:")}</strong> n = 12.</span></li>
               </ul>
             </div>
 
@@ -222,16 +218,16 @@ export default function FDClient() {
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
                   <Lightbulb size={20} />
                 </div>
-                <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">Not calculated</h3>
+                <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">{text("Not calculated")}</h3>
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <ul className="flex flex-col gap-3 text-[0.9rem] leading-[1.6] text-[var(--text-secondary)]">
-                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-teal-500">✅</span><span><strong>Payout:</strong> Interest is added back. A periodic payout FD is not a separate mode.</span></li>
-                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-teal-500">✅</span><span><strong>Penalty:</strong> Breaking the deposit early is not modeled.</span></li>
+                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-teal-500">✅</span><span><strong>{text("Payout:")}</strong> {text("Interest is added back. A periodic payout FD is not a separate mode.")}</span></li>
+                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-teal-500">✅</span><span><strong>{text("Penalty:")}</strong> {text("Breaking the deposit early is not modeled.")}</span></li>
                 </ul>
                 <ul className="flex flex-col gap-3 text-[0.9rem] leading-[1.6] text-[var(--text-secondary)]">
-                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-teal-500">✅</span><span><strong>Insurance:</strong> No cap is applied to the maturity amount.</span></li>
-                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-teal-500">✅</span><span><strong>Rate source:</strong> 7.1% is a default, not a quoted bank rate.</span></li>
+                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-teal-500">✅</span><span><strong>{text("Insurance:")}</strong> {text("No cap is applied to the maturity amount.")}</span></li>
+                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-teal-500">✅</span><span><strong>{text("Rate source:")}</strong> {text("7.1% is a default, not a quoted bank rate.")}</span></li>
                 </ul>
               </div>
             </div>

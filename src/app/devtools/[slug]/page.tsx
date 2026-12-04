@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import DeveloperUtilityClient from '@/components/tool-workbench/DeveloperUtilityClient';
-import ImageUtilityClient from '@/components/tool-workbench/ImageUtilityClient';
+import DeveloperWorkbench from '@/components/tool-workbench/DeveloperWorkbench';
 import { JSONLD } from '@/components/ui/JSONLD';
 import { NEW_DEV_TOOLS, getNewTool } from '@/lib/new-tool-catalog';
 import { buildBreadcrumbJsonLd, buildCalculatorJsonLd, buildPageMetadata } from '@/lib/seo';
@@ -17,6 +16,5 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function NewDeveloperToolPage({ params }: { params: Promise<{ slug: string }> }) {
   const tool = getNewTool((await params).slug, 'dev');
   if (!tool) notFound();
-  const imageFileModes = new Set(['exif', 'gps', 'dimensions', 'ocr']);
-  return <><JSONLD data={[buildCalculatorJsonLd({ name: tool.title, description: tool.description, path: tool.path, applicationCategory: tool.group === 'image' ? 'MultimediaApplication' : 'DeveloperApplication' }), buildBreadcrumbJsonLd([{ name: 'Home', url: '/' }, { name: 'Developer Tools', url: '/devtools' }, { name: tool.shortTitle, url: tool.path }])]} />{imageFileModes.has(tool.mode) ? <ImageUtilityClient tool={tool} /> : <DeveloperUtilityClient tool={tool} />}</>;
+  return <><JSONLD data={[buildCalculatorJsonLd({ name: tool.title, description: tool.description, path: tool.path, applicationCategory: tool.group === 'image' ? 'MultimediaApplication' : 'DeveloperApplication' }), buildBreadcrumbJsonLd([{ name: 'Home', url: '/' }, { name: 'Developer Tools', url: '/devtools' }, { name: tool.shortTitle, url: tool.path }])]} /><DeveloperWorkbench tool={tool} /></>;
 }

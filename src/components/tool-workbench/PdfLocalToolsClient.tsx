@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Download, FileText, LockKeyhole } from 'lucide-react';
+import { useSiteLocale } from '@/components/layout/SiteLocale';
 import type { NewToolDefinition } from '@/lib/new-tool-catalog';
 import type { PdfCompressionProfile, PdfCompressionResult } from '@/lib/compress-pdf';
 import type { CompressionMessage } from '@/lib/pdf-compression.worker';
@@ -52,6 +53,7 @@ async function rotatePdf(file: File, rotation: number) {
 }
 
 export default function PdfLocalToolsClient({ tool }: { tool: NewToolDefinition }) {
+  const { text } = useSiteLocale();
   const compress = tool.mode === 'compress';
   const rotate = tool.mode === 'rotate';
   const worker = useRef<Worker | null>(null);
@@ -120,7 +122,7 @@ export default function PdfLocalToolsClient({ tool }: { tool: NewToolDefinition 
       <div className="rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-900/70 sm:p-6">
         <div className="mb-3 flex items-center gap-2 font-semibold">
           <FileText size={18} aria-hidden="true" />
-          <label htmlFor="local-pdf-file">Choose a PDF</label>
+          <label htmlFor="local-pdf-file">{text("Choose a PDF")}</label>
         </div>
         <input id="local-pdf-file" className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-200 file:px-3 file:py-2 file:font-medium dark:file:bg-zinc-800 dark:file:text-zinc-100" type="file" accept="application/pdf,.pdf" disabled={busy} onChange={(event) => {
           const next = event.currentTarget.files?.[0];
@@ -132,12 +134,12 @@ export default function PdfLocalToolsClient({ tool }: { tool: NewToolDefinition 
           setAttachments(undefined);
         }} />
         <p className="mt-3 flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400">
-          <LockKeyhole size={13} aria-hidden="true" /> {file ? formatSize(file.size) : 'Up to 80 MiB'} · Processed on this device
+          <LockKeyhole size={13} aria-hidden="true" /> {file ? formatSize(file.size) : text('Up to 80 MiB')} · {text('Processed on this device')}
         </p>
       </div>
 
       {compress && <fieldset disabled={busy} className="space-y-2">
-        <legend className="mb-2 text-sm font-semibold">Compression level</legend>
+        <legend className="mb-2 text-sm font-semibold">{text("Compression level")}</legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {PROFILES.map(({ id, title, description }) => (
             <label key={id} className="flex cursor-pointer gap-2 rounded-xl border border-zinc-200 p-3 has-checked:border-blue-600 has-checked:bg-blue-50 dark:border-zinc-800 dark:has-checked:border-blue-400 dark:has-checked:bg-blue-950/60">
@@ -146,69 +148,69 @@ export default function PdfLocalToolsClient({ tool }: { tool: NewToolDefinition 
                 setCompressed(undefined);
                 setError('');
               }} />
-              <span><span className="block text-sm font-semibold">{title}</span><span className="block text-xs leading-5 text-zinc-600 dark:text-zinc-400">{description}</span></span>
+              <span><span className="block text-sm font-semibold">{text(title)}</span><span className="block text-xs leading-5 text-zinc-600 dark:text-zinc-400">{text(description)}</span></span>
             </label>
           ))}
         </div>
-        <p className="text-xs text-zinc-600 dark:text-zinc-400">Selectable text stays sharp in every mode. If you use image compression, check scanned text and fine details in the download.</p>
+        <p className="text-xs text-zinc-600 dark:text-zinc-400">{text("Selectable text stays sharp in every mode. If you use image compression, check scanned text and fine details in the download.")}</p>
       </fieldset>}
 
       {rotate && <label className="block max-w-xs space-y-1 text-sm font-semibold">
-        Rotate all pages
+        {text("Rotate all pages")}
         <select className={fieldClass} value={rotation} disabled={busy} onChange={(event) => {
           setRotation(Number(event.currentTarget.value));
           setRotated(undefined);
           setError('');
         }}>
-          <option value={90}>90° clockwise</option>
-          <option value={-90}>90° counterclockwise</option>
+          <option value={90}>{text("90° clockwise")}</option>
+          <option value={-90}>{text("90° counterclockwise")}</option>
           <option value={180}>180°</option>
         </select>
       </label>}
 
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" className={primaryButtonClass} disabled={!file || busy} onClick={run}>
-          {busy ? 'Processing…' : compress ? 'Compress PDF' : rotate ? 'Rotate PDF' : 'Find attachments'}
+          {text(busy ? 'Processing…' : compress ? 'Compress PDF' : rotate ? 'Rotate PDF' : 'Find attachments')}
         </button>
         {busy && compress && <>
-          <progress aria-label="PDF compression progress" max={100} value={progress || undefined} className="w-32 accent-blue-600" />
-          <button type="button" className={secondaryButtonClass} onClick={stopWorker}>Cancel</button>
+          <progress aria-label={text("PDF compression progress")} max={100} value={progress || undefined} className="w-32 accent-blue-600" />
+          <button type="button" className={secondaryButtonClass} onClick={stopWorker}>{text("Cancel")}</button>
         </>}
       </div>
 
-      {error && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{text(error)}</p>}
 
       {compressed && <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
         <p role="status" className="font-semibold">
-          {saved ? `Saved ${formatSize(originalSize - outputSize)} (${((1 - outputSize / originalSize) * 100).toFixed(1)}%)` : 'No smaller version found. Your original is available below.'}
+          {saved ? text('Saved {size} ({percent}%)').replace('{size}', formatSize(originalSize - outputSize)).replace('{percent}', ((1 - outputSize / originalSize) * 100).toFixed(1)) : text('No smaller version found. Your original is available below.')}
         </p>
         <dl className="my-3 flex flex-wrap gap-x-8 gap-y-2 text-sm">
-          <div><dt className="text-zinc-500 dark:text-zinc-400">Original</dt><dd>{formatSize(originalSize)}</dd></div>
-          <div><dt className="text-zinc-500 dark:text-zinc-400">Output</dt><dd>{formatSize(outputSize)}</dd></div>
-          <div><dt className="text-zinc-500 dark:text-zinc-400">Pages</dt><dd>{compressed.pages}</dd></div>
-          <div><dt className="text-zinc-500 dark:text-zinc-400">Images re-encoded</dt><dd>{compressed.images}</dd></div>
-          {compressed.duplicates > 0 && <div><dt className="text-zinc-500 dark:text-zinc-400">Duplicate images merged</dt><dd>{compressed.duplicates}</dd></div>}
+          <div><dt className="text-zinc-500 dark:text-zinc-400">{text("Original")}</dt><dd>{formatSize(originalSize)}</dd></div>
+          <div><dt className="text-zinc-500 dark:text-zinc-400">{text("Output")}</dt><dd>{formatSize(outputSize)}</dd></div>
+          <div><dt className="text-zinc-500 dark:text-zinc-400">{text("Pages")}</dt><dd>{compressed.pages}</dd></div>
+          <div><dt className="text-zinc-500 dark:text-zinc-400">{text("Images re-encoded")}</dt><dd>{compressed.images}</dd></div>
+          {compressed.duplicates > 0 && <div><dt className="text-zinc-500 dark:text-zinc-400">{text("Duplicate images merged")}</dt><dd>{compressed.duplicates}</dd></div>}
         </dl>
         <button type="button" className={secondaryButtonClass} onClick={() => downloadBlob(compressed.blob, saved ? `${basename}-compressed.pdf` : file?.name || 'document.pdf', 'application/pdf')}>
-          <Download size={16} aria-hidden="true" /> {saved ? 'Download compressed PDF' : 'Download original PDF'}
+          <Download size={16} aria-hidden="true" /> {text(saved ? 'Download compressed PDF' : 'Download original PDF')}
         </button>
       </div>}
 
       {rotated && <div className="space-y-2">
-        <p role="status" className="text-sm">{rotated.pages} {rotated.pages === 1 ? 'page' : 'pages'} rotated.</p>
+        <p role="status" className="text-sm">{text(rotated.pages === 1 ? '{count} page rotated.' : '{count} pages rotated.').replace('{count}', String(rotated.pages))}</p>
         <button type="button" className={secondaryButtonClass} onClick={() => downloadBlob(rotated.bytes, `${basename}-rotated.pdf`, 'application/pdf')}>
-          <Download size={16} aria-hidden="true" /> Download rotated PDF
+          <Download size={16} aria-hidden="true" />{' '}{text("Download rotated PDF")}
         </button>
       </div>}
 
       {attachments && <div className="space-y-2">
-        <p role="status" className="text-sm">{attachments.length ? `${attachments.length} embedded ${attachments.length === 1 ? 'file' : 'files'} found.` : 'No document-level attachments found.'}</p>
+        <p role="status" className="text-sm">{attachments.length ? text(attachments.length === 1 ? '{count} embedded file found.' : '{count} embedded files found.').replace('{count}', String(attachments.length)) : text('No document-level attachments found.')}</p>
         {!!attachments.length && <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
           {attachments.map(({ filename, content }, index) => (
             <li className="flex flex-wrap items-center justify-between gap-2 py-2" key={index}>
               <span className="min-w-0 wrap-anywhere text-sm">{attachmentName(filename)} · {formatSize(content.length)}</span>
-              <button type="button" className={secondaryButtonClass} aria-label={`Download ${attachmentName(filename)}`} onClick={() => downloadBlob(content, attachmentName(filename), 'application/octet-stream')}>
-                <Download size={16} aria-hidden="true" /> Download
+              <button type="button" className={secondaryButtonClass} aria-label={text('Download {file}').replace('{file}', () => attachmentName(filename))} onClick={() => downloadBlob(content, attachmentName(filename), 'application/octet-stream')}>
+                <Download size={16} aria-hidden="true" />{' '}{text("Download")}
               </button>
             </li>
           ))}

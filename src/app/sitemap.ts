@@ -3,9 +3,10 @@ import { INDEXABLE_TOOLS } from '@/lib/tools';
 import { standaloneBlogs } from '@/../blogs';
 import { indexedHowToPosts } from '@/lib/howto-content';
 import { ADSENSE_NOINDEX_BLOG_SLUGS } from '@/lib/adsense-catalog';
-import { SITE_URL } from '@/lib/seo';
+import { absoluteUrl, SITE_URL } from '@/lib/seo';
 import { SENSITIVITY_PAIRS } from '@/lib/gaming/sensitivity-pairs';
 import { AQUARIUM_EXTRA_ROUTES, INGREDIENT_EXTRA_ROUTES } from '@/lib/makers-catalog';
+import { locales, localizedPath, languageAlternates, legacyEnglishPath, pageIds, type Locale } from '@/lib/localized-routes';
 
 export const dynamic = 'force-static';
 
@@ -35,6 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { route: '/pokemon', priority: 0.92, freq: 'weekly' as const },
     { route: '/dnd', priority: 0.92, freq: 'weekly' as const },
     { route: '/makers', priority: 0.95, freq: 'weekly' as const },
+    { route: '/students', priority: 0.95, freq: 'weekly' as const },
     { route: '/craft', priority: 0.92, freq: 'weekly' as const },
     { route: '/kitchen', priority: 0.92, freq: 'weekly' as const },
     { route: '/maker', priority: 0.92, freq: 'weekly' as const },
@@ -81,9 +83,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.95,
   }));
 
+  const migratedEnglish = new Set(pageIds.map((page) => absoluteUrl(legacyEnglishPath(page)).replace(/\/$/, '')));
+  const localizedEntries: MetadataRoute.Sitemap = pageIds.flatMap((page) => {
+    const languages = Object.fromEntries(Object.entries(languageAlternates(page)).map(([language, route]) => [
+      language,
+      `${SITE_URL}${encodeURI(route)}`,
+    ]));
+    return (Object.keys(locales) as Locale[]).map((locale) => ({
+      url: `${SITE_URL}${encodeURI(localizedPath(locale, page))}`,
+      alternates: { languages },
+    }));
+  });
   return Array.from(new Map([
-    ...hubRoutes,
-    ...toolRoutes,
+    ...hubRoutes.filter(({ url }) => !migratedEnglish.has(url)),
+    ...toolRoutes.filter(({ url }) => !migratedEnglish.has(url)),
+    ...localizedEntries,
     ...pairRoutes,
     ...makersExtraRoutes,
     ...blogRoutes,

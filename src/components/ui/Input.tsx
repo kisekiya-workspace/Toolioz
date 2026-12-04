@@ -62,7 +62,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
 
     if (label || helperText) {
       return (
-        <div className="space-y-1.5 w-full text-left">
+        <div className="space-y-1.5 w-full text-start">
           {label && (
             <Label htmlFor={inputId} className="text-sm font-normal text-foreground">
               {label}

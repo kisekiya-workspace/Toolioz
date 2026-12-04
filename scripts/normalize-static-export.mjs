@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const locales = JSON.parse(fs.readFileSync(new URL('../src/lib/locales.json', import.meta.url), 'utf8'));
+
 export function validateRedirectSources(contents, filename) {
   for (const [index, rawLine] of contents.split(/\r?\n/).entries()) {
     const line = rawLine.trim();
@@ -31,6 +33,19 @@ export function normalizeExport(directory) {
   let count = 0;
   for (const source of walk(root)) {
     const relative = path.relative(root, source);
+    const [firstPart] = relative.split(path.sep);
+    const locale = firstPart.replace(/\.html$/, '');
+    if (relative.endsWith('.html') && Object.hasOwn(locales, locale)) {
+      // The legacy routes share the English root layout. Set the exported
+      // document language before any JavaScript or styles run.
+      const html = fs.readFileSync(source, 'utf8');
+      const { lang, dir } = locales[locale];
+      const localized = html.replace(/^<!DOCTYPE html><html lang="en"(?: dir="ltr")?(?=[\s>])/i, `<!DOCTYPE html><html lang="${lang}" dir="${dir}"`);
+      if (!localized.startsWith(`<!DOCTYPE html><html lang="${lang}" dir="${dir}"`)) {
+        throw new Error(`Unable to set the document language in ${relative}`);
+      }
+      if (localized !== html) fs.writeFileSync(source, localized);
+    }
     const normalized = segmentDestination(relative);
     if (!normalized) continue;
     const target = path.resolve(root, normalized);

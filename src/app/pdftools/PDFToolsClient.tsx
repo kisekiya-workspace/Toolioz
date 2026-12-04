@@ -7,15 +7,23 @@ import { Search, ArrowRight, BookOpen, X } from 'lucide-react';
 import { Footer } from '@/components/layout/Footer';
 import Link from 'next/link';
 import { PUBLISHER_READY_TOOLS as TOOLS } from '@/lib/tools';
+import { useSiteLocale } from '@/components/layout/SiteLocale';
+import { localizedLink } from '@/lib/localized-routes';
+import { localizedPageCopy } from '@/lib/localized-copy';
 
 export default function PDFToolsClient() {
   const [search, setSearch] = useState('');
+  const { locale, copy, text } = useSiteLocale();
 
-  const pdfTools = TOOLS.filter((t) => t.category === 'pdftools');
+  const pdfTools = TOOLS.filter((t) => t.category === 'pdftools').map((tool) => ({
+    tool, translation: localizedPageCopy(locale, tool.href),
+  }));
   const filteredTools = pdfTools.filter(
-    (tool) =>
+    ({ tool, translation }) =>
       tool.title.toLowerCase().includes(search.toLowerCase()) ||
-      tool.desc.toLowerCase().includes(search.toLowerCase())
+      tool.desc.toLowerCase().includes(search.toLowerCase()) ||
+      (translation?.title ?? text(tool.title)).toLowerCase().includes(search.toLowerCase()) ||
+      (translation?.description ?? text(tool.desc)).toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -25,16 +33,16 @@ export default function PDFToolsClient() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-3 inline-flex items-center gap-2">
             <Badge variant="outline" dot pulse size="sm" className="font-mono text-xs">
-              PDF Management Suite
+              {text('PDF Management Suite')}
             </Badge>
           </div>
           
           <h1 className="text-[32px] font-semibold leading-none tracking-[-1.28px] text-[#171717] sm:text-5xl sm:tracking-[-2.28px] dark:text-[#ededed]">
-            Professional <span className="text-red-500">PDF</span> Utilities
+            {locale === 'en' ? <>Professional <span className="text-red-500">PDF</span> Utilities</> : copy.pages.pdf.title}
           </h1>
           
           <p className="mx-auto mt-2 max-w-2xl text-xs sm:text-sm text-zinc-500 leading-relaxed dark:text-zinc-400">
-            Compress, merge, split, and rotate PDFs, or convert a PDF to Word or images. Files stay in your browser.
+            {copy.pages.pdf.description}
           </p>
 
           {/* Search Box */}
@@ -43,7 +51,8 @@ export default function PDFToolsClient() {
               <Search size={18} className="ml-3 shrink-0 text-zinc-400" />
               <input
                 type="search"
-                placeholder="Search PDF tools (Compress, Merge, Rotate)..."
+                aria-label={text('Search tools')}
+                placeholder={text('Search PDF tools (Compress, Merge, Rotate)...')}
                 className="w-full border-none bg-transparent px-3 py-1 text-sm font-medium text-zinc-950 outline-none placeholder:text-zinc-400 dark:text-zinc-50"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -51,6 +60,7 @@ export default function PDFToolsClient() {
               {search && (
                 <button
                   onClick={() => setSearch('')}
+                  aria-label={text('Clear search')}
                   className="mr-2 text-xs font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
                 >
                   <X size={14} />
@@ -67,17 +77,17 @@ export default function PDFToolsClient() {
           <div className="mb-6 flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800">
             <div>
               <h2 className="text-xl font-extrabold tracking-tight text-zinc-950 sm:text-2xl dark:text-zinc-50">
-                {search ? `Search Results (${filteredTools.length})` : 'All PDF Utilities'}
+                {search ? `${text('Search Results')} (${filteredTools.length})` : text('All PDF Utilities')}
               </h2>
             </div>
             <Badge variant="mono" size="sm">
-              {filteredTools.length} tools
+              {filteredTools.length} {locale === 'en' ? 'tools' : text('Tools')}
             </Badge>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredTools.map((tool) => (
-              <Link key={tool.id} href={tool.href} prefetch={false} className="group block">
+            {filteredTools.map(({ tool, translation }) => (
+              <Link key={tool.id} href={localizedLink(locale, tool.href)} prefetch={false} className="group block">
                 <Card hoverable className="h-full p-5 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-3">
@@ -89,20 +99,20 @@ export default function PDFToolsClient() {
                       </div>
                       {tool.isTrending && (
                         <Badge variant="warning" size="sm">
-                          Trending
+                          {text('Trending')}
                         </Badge>
                       )}
                     </div>
                     <h3 className="text-base font-bold text-zinc-950 transition-colors group-hover:text-red-600 mb-1 dark:text-zinc-50 dark:group-hover:text-red-400">
-                      {tool.title}
+                      {translation?.title ?? text(tool.title)}
                     </h3>
                     <p className="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                      {tool.desc}
+                      {translation?.description ?? text(tool.desc)}
                     </p>
                   </div>
 
                   <div className="mt-4 pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center gap-1 text-xs font-semibold text-red-600 dark:text-red-400">
-                    <span>Open tool</span>
+                    <span>{text('Open tool')}</span>
                     <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
                   </div>
                 </Card>
@@ -119,17 +129,17 @@ export default function PDFToolsClient() {
             <div>
               <div className="mb-1 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400">
                 <BookOpen size={14} />
-                Document Workflows
+                {text('Document Workflows')}
               </div>
               <h2 className="text-2xl font-extrabold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">
-                PDF workflows
+                {text('PDF workflows')}
               </h2>
             </div>
             <Link
               href="/how-to"
               className="text-xs font-semibold text-red-600 dark:text-red-400 hover:underline"
             >
-              Browse all technical guides →
+              {text('Browse all technical guides')} <span aria-hidden="true" className="inline-block rtl:rotate-180">→</span>
             </Link>
           </div>
 
@@ -154,17 +164,17 @@ export default function PDFToolsClient() {
                 readTime: 'Tool',
               },
             ].map((post) => (
-              <Link key={post.href} href={post.href} className="group block">
+              <Link key={post.href} href={localizedLink(locale, post.href)} className="group block">
                 <Card hoverable className="h-full p-5 flex flex-col justify-between">
                   <div>
                     <Badge variant="mono" size="sm" className="mb-3">
-                      {post.readTime}
+                      {text(post.readTime)}
                     </Badge>
                     <h3 className="text-sm font-bold text-zinc-950 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors line-clamp-2 dark:text-zinc-50">
-                      {post.title}
+                      {text(post.title)}
                     </h3>
                     <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                      {post.description}
+                      {text(post.description)}
                     </p>
                   </div>
                   <div className="mt-4 flex items-center gap-1 text-xs font-semibold text-red-600 dark:text-red-400">

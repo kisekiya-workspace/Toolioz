@@ -5,9 +5,9 @@ import { ClusterHub } from '@/components/hub/ClusterHub';
 export const metadata = buildPageMetadata({
   title: 'Converters',
   description:
-    'Roman numeral date converter for tattoos, Morse code translator with audio, and a barbell plate calculator.',
+    'Count days, estimate trip fuel cost, calculate running pace and transfer time, and convert number bases or Morse code.',
   path: '/converters',
-  keywords: ['roman numeral converter date', 'morse code translator audio', 'plate calculator kg'],
+  keywords: ['date difference calculator', 'running pace calculator', 'trip fuel cost calculator', 'data transfer time calculator', 'time duration calculator', 'number base converter', 'roman numeral date converter', 'morse code translator', 'plate calculator'],
 });
 
 export default function Page() {
@@ -16,7 +16,7 @@ export default function Page() {
       <JSONLD
         data={buildCollectionPageJsonLd({
           name: 'Converters',
-          description: 'Roman dates, Morse audio, and barbell plates.',
+          description: 'Date and time, running pace, trip fuel cost, data transfer, number bases, Roman dates, Morse audio, and barbell plates.',
           path: '/converters',
         })}
       />
@@ -25,9 +25,10 @@ export default function Page() {
         eyebrow="Everyday converters"
         title="Converters"
         highlight="and calculators"
-        subtitle="Roman numeral dates with a preview image, Morse encode/decode with playback, and gym plate math in kilograms or pounds."
-        groupTitle="Dates, Morse, plates"
-        groupDescription="Client-side conversion with a printable or playable result."
+        subtitle="Count days, find your running pace, estimate fuel cost, or convert time, data units, and number bases."
+        groupTitle="Everyday tools"
+        groupDescription="Convert values and check the result in your browser."
+        searchPlaceholder="Search date difference, running pace, fuel cost…"
       />
     </>
   );

@@ -1,5 +1,6 @@
 'use client';
 
+import { useSiteLocale } from '@/components/layout/SiteLocale';
 import React, { useMemo, useState } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -29,6 +30,7 @@ const PREPAYMENT_FAQS = [
 ];
 
 export default function LoanPrepaymentClient() {
+  const { text } = useSiteLocale();
   const [principal, setPrincipal] = useState<number>(1500000);
   const [annualRate, setAnnualRate] = useState<number>(10.5);
   const [yearsRemaining, setYearsRemaining] = useState<number>(5);
@@ -50,16 +52,11 @@ export default function LoanPrepaymentClient() {
       <div className={styles.wrapper}>
         <header className={styles.header}>
           <div className="container">
-            <div className="mb-4 inline-flex rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-700">
-              Debt Paydown Tool
-            </div>
-            <h1 className={styles.title}>Loan Prepayment Calculator 2026</h1>
-            <p className={styles.subtitle}>
-              The EMI stays the same. An extra amount is added every month, interest is charged on the remaining balance, and the loan closes in fewer months. A one-time lump sum is not an input.
-            </p>
+            <div className="mb-4 inline-flex rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-700">{text("Debt Paydown Tool")} </div>
+            <h1 className={styles.title}>{text("Loan Prepayment Calculator 2026")}</h1>
+            <p className={styles.subtitle}>{text("The EMI stays the same. An extra amount is added every month, interest is charged on the remaining balance, and the loan closes in fewer months. A one-time lump sum is not an input.")} </p>
             <div className="mx-auto mt-6 max-w-[760px] rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-left text-[0.8rem] leading-[1.6] text-amber-900">
-              <strong>Disclaimer:</strong> The 10.5% rate is an illustrative default. A prepayment penalty is not subtracted. Amounts are in rupees.
-            </div>
+              <strong>{text("Disclaimer:")}</strong> {text("The 10.5% rate is an illustrative default. A prepayment penalty is not subtracted. Amounts are in rupees.")} </div>
           </div>
         </header>
 
@@ -68,28 +65,28 @@ export default function LoanPrepaymentClient() {
             <Card className={styles.inputCard}>
               <div className={styles.inputGroup}>
                 <Input
-                  label="Loan Principal"
+                  label={text("Loan Principal")}
                   type="number"
                   value={principal}
                   onChange={(e) => setPrincipal(Number(e.target.value))}
                   prefix="INR"
                 />
                 <Input
-                  label="Annual Interest Rate (%)"
+                  label={text("Annual Interest Rate (%)")}
                   type="number"
                   value={annualRate}
                   onChange={(e) => setAnnualRate(Number(e.target.value))}
                   suffix="%"
                 />
                 <Input
-                  label="Remaining Tenure (Years)"
+                  label={text("Remaining Tenure (Years)")}
                   type="number"
                   value={yearsRemaining}
                   onChange={(e) => setYearsRemaining(Number(e.target.value))}
                   suffix="years"
                 />
                 <Input
-                  label="Extra Monthly Payment"
+                  label={text("Extra Monthly Payment")}
                   type="number"
                   value={extraMonthlyPayment}
                   onChange={(e) => setExtraMonthlyPayment(Number(e.target.value))}
@@ -100,32 +97,27 @@ export default function LoanPrepaymentClient() {
 
             <div className={styles.resultCol}>
               <Card className="rounded-2xl border border-red-500/30 bg-red-700 dark:bg-[#1f2430] dark:border-[#333a4d] p-6 text-center text-white sm:p-8 relative">
-                <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-red-100 dark:text-red-400">Total Interest Saved</h2>
+                <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-red-100 dark:text-red-400">{text("Total Interest Saved")}</h2>
                 <div className={styles.resultValue}>{formatCurrency(result.interestSaved)}</div>
                 <div className={styles.stats}>
                   <div className={styles.statItem}>
-                    <span className={styles.statLabel}>Loan Closes In</span>
-                    <span className={styles.statVal}>{result.monthsToClose} months</span>
+                    <span className={styles.statLabel}>{text("Loan Closes In")}</span>
+                    <span className={styles.statVal}>{result.monthsToClose} {text("months")}</span>
                   </div>
                   <div className={styles.statItem}>
-                    <span className={styles.statLabel}>Months Saved</span>
-                    <span className={styles.statVal}>{result.monthsSaved} months</span>
+                    <span className={styles.statLabel}>{text("Months Saved")}</span>
+                    <span className={styles.statVal}>{result.monthsSaved} {text("months")}</span>
                   </div>
                 </div>
                 <Button fullWidth className={styles.btn} onClick={() => window.print()}>
-                  <Printer className="mr-2 size-4" />
-                  Print this calculation
-                </Button>
+                  <Printer className="mr-2 size-4" />{text("Print this calculation")} </Button>
               </Card>
 
               <div className={styles.infoBox}>
                 <div className={`${styles.infoIcon} text-red-600`}>
                   <Info size={20} />
                 </div>
-                <p className={styles.infoText}>
-                  Extra payments reduce the principal faster, which means less interest is charged
-                  in future months. The earlier you pay extra, the stronger the effect tends to be.
-                </p>
+                <p className={styles.infoText}>{text("Extra payments reduce the principal faster, which means less interest is charged in future months. The earlier you pay extra, the stronger the effect tends to be.")} </p>
               </div>
             </div>
           </div>
@@ -133,41 +125,28 @@ export default function LoanPrepaymentClient() {
           <div className="mx-auto mt-12 max-w-[900px]">
             <Card className="!p-8 bg-[#fef2f2]">
               <h2 className="mb-6 flex items-center gap-2 text-[1.4rem] font-bold text-[#991b1b]">
-                <ShieldCheck className="text-[#dc2626]" /> What the prepayment math is showing
-              </h2>
+                <ShieldCheck className="text-[#dc2626]" /> {text("What the prepayment math is showing")} </h2>
               <div className="grid gap-6 md:grid-cols-3">
                 <div className="rounded-2xl bg-white p-5">
-                  <div className="text-xs font-bold uppercase tracking-[0.14em] text-red-500">
-                    Base EMI
-                  </div>
+                  <div className="text-xs font-bold uppercase tracking-[0.14em] text-red-500">{text("Base EMI")} </div>
                   <div className="mt-2 text-2xl font-black text-[var(--text-primary)]">
                     {formatCurrency(result.baseEmi)}
                   </div>
-                  <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">
-                    The regular monthly payment without extra principal.
-                  </p>
+                  <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">{text("The regular monthly payment without extra principal.")} </p>
                 </div>
                 <div className="rounded-2xl bg-white p-5">
-                  <div className="text-xs font-bold uppercase tracking-[0.14em] text-red-500">
-                    With Extra Payment
-                  </div>
+                  <div className="text-xs font-bold uppercase tracking-[0.14em] text-red-500">{text("With Extra Payment")} </div>
                   <div className="mt-2 text-2xl font-black text-[var(--text-primary)]">
                     {formatCurrency(monthlyPaymentWithExtra)}
                   </div>
-                  <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">
-                    EMI plus the extra monthly amount. The EMI itself does not change.
-                  </p>
+                  <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">{text("EMI plus the extra monthly amount. The EMI itself does not change.")} </p>
                 </div>
                 <div className="rounded-2xl bg-white p-5">
-                  <div className="text-xs font-bold uppercase tracking-[0.14em] text-red-500">
-                    Interest Without Prepayment
-                  </div>
+                  <div className="text-xs font-bold uppercase tracking-[0.14em] text-red-500">{text("Interest Without Prepayment")} </div>
                   <div className="mt-2 text-2xl font-black text-[var(--text-primary)]">
                     {formatCurrency(result.totalInterestWithoutPrepayment)}
                   </div>
-                  <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">
-                    A benchmark for comparing the savings impact.
-                  </p>
+                  <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">{text("A benchmark for comparing the savings impact.")} </p>
                 </div>
               </div>
             </Card>
@@ -181,12 +160,8 @@ export default function LoanPrepaymentClient() {
         <section className="mx-auto max-w-[900px] px-6 py-16">
             <div className="mb-10 text-center">
               <h2 className="text-[1.8rem] font-black text-[var(--text-primary)]">
-                <TrendingDown className="mr-2 inline-block text-red-600" size={22} />
-                Default prepayment
-              </h2>
-              <p className="mt-3 text-[1rem] text-[var(--text-secondary)]">
-                The extra amount is paid every month from the first month. The EMI is not reduced.
-              </p>
+                <TrendingDown className="mr-2 inline-block text-red-600" size={22} />{text("Default prepayment")} </h2>
+              <p className="mt-3 text-[1rem] text-[var(--text-secondary)]">{text("The extra amount is paid every month from the first month. The EMI is not reduced.")} </p>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
@@ -195,16 +170,16 @@ export default function LoanPrepaymentClient() {
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-red-600">
                     <BookOpen size={20} />
                   </div>
-                  <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">Starting example</h3>
+                  <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">{text("Starting example")}</h3>
                 </div>
                 <ul className="flex flex-col gap-3 text-[0.9rem] leading-[1.6] text-[var(--text-secondary)]">
                   <li className="flex gap-2">
                     <span className="mt-1 shrink-0 text-red-500">-</span>
-                    <span>₹15,00,000 at 10.5% for 5 years has an EMI of about ₹32,241.</span>
+                    <span>{text("₹15,00,000 at 10.5% for 5 years has an EMI of about ₹32,241.")}</span>
                   </li>
                   <li className="flex gap-2">
                     <span className="mt-1 shrink-0 text-red-500">-</span>
-                    <span>Interest without the extra payment is about ₹4,34,451 over 60 months.</span>
+                    <span>{text("Interest without the extra payment is about ₹4,34,451 over 60 months.")}</span>
                   </li>
                 </ul>
               </div>
@@ -214,16 +189,16 @@ export default function LoanPrepaymentClient() {
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
                     <Info size={20} />
                   </div>
-                  <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">With ₹5,000 extra</h3>
+                  <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">{text("With ₹5,000 extra")}</h3>
                 </div>
                 <ul className="flex flex-col gap-3 text-[0.9rem] leading-[1.6] text-[var(--text-secondary)]">
                   <li className="flex gap-2">
                     <span className="mt-1 shrink-0 text-orange-500">-</span>
-                    <span>Interest falls to about ₹3,57,528. About ₹76,923 of interest is saved.</span>
+                    <span>{text("Interest falls to about ₹3,57,528. About ₹76,923 of interest is saved.")}</span>
                   </li>
                   <li className="flex gap-2">
                     <span className="mt-1 shrink-0 text-orange-500">-</span>
-                    <span>The loan closes in 50 months, which is 10 months sooner.</span>
+                    <span>{text("The loan closes in 50 months, which is 10 months sooner.")}</span>
                   </li>
                 </ul>
               </div>
@@ -233,27 +208,27 @@ export default function LoanPrepaymentClient() {
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-50 text-cyan-600">
                     <Lightbulb size={20} />
                   </div>
-                  <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">Not simulated</h3>
+                  <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">{text("Not simulated")}</h3>
                 </div>
                 <div className="grid gap-4 md:grid-cols-2">
                   <ul className="flex flex-col gap-3 text-[0.9rem] leading-[1.6] text-[var(--text-secondary)]">
                     <li className="flex gap-2">
                       <span className="mt-1 shrink-0 text-cyan-500">-</span>
-                      <span>A one-time lump sum is not an input.</span>
+                      <span>{text("A one-time lump sum is not an input.")}</span>
                     </li>
                     <li className="flex gap-2">
                       <span className="mt-1 shrink-0 text-cyan-500">-</span>
-                      <span>A penalty is not subtracted from the interest saved.</span>
+                      <span>{text("A penalty is not subtracted from the interest saved.")}</span>
                     </li>
                   </ul>
                   <ul className="flex flex-col gap-3 text-[0.9rem] leading-[1.6] text-[var(--text-secondary)]">
                     <li className="flex gap-2">
                       <span className="mt-1 shrink-0 text-cyan-500">-</span>
-                      <span>An investment return is not compared with the interest saved.</span>
+                      <span>{text("An investment return is not compared with the interest saved.")}</span>
                     </li>
                     <li className="flex gap-2">
                       <span className="mt-1 shrink-0 text-cyan-500">-</span>
-                      <span>Amounts are formatted in rupees.</span>
+                      <span>{text("Amounts are formatted in rupees.")}</span>
                     </li>
                   </ul>
                 </div>

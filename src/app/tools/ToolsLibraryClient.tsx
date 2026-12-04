@@ -8,6 +8,9 @@ import { PUBLISHER_READY_TOOLS } from '@/lib/tools';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { useSiteLocale } from '@/components/layout/SiteLocale';
+import { localizedPageCopy, navigationText } from '@/lib/localized-copy';
+import { localizedLink } from '@/lib/localized-routes';
 
 type LibraryTool = {
   title: string;
@@ -28,6 +31,7 @@ const categoryNames = {
   utility: 'Everyday',
   gaming: 'Gaming',
   makers: 'Makers',
+  students: 'Students',
 } as const;
 
 const TOOLS: LibraryTool[] = [
@@ -42,6 +46,7 @@ const TOOLS: LibraryTool[] = [
 ];
 
 export default function ToolsLibraryClient() {
+  const { locale, copy, text } = useSiteLocale();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
   const searchRef = useRef<HTMLInputElement>(null);
@@ -69,12 +74,14 @@ export default function ToolsLibraryClient() {
     return TOOLS.filter(
       (tool) =>
         (category === 'All' || tool.category === category) &&
-        (!term ||
-          `${tool.title} ${tool.description} ${tool.category}`
-            .toLowerCase()
-            .includes(term))
+        (!term || [
+          tool.title, tool.description, tool.category,
+          localizedPageCopy(locale, tool.href)?.title ?? navigationText(locale, tool.title),
+          localizedPageCopy(locale, tool.href)?.description ?? navigationText(locale, tool.description),
+          navigationText(locale, tool.category),
+        ].join(' ').toLowerCase().includes(term))
     );
-  }, [category, query]);
+  }, [category, query, locale]);
 
   useEffect(() => {
     const focusSearch = (event: KeyboardEvent) => {
@@ -103,16 +110,16 @@ export default function ToolsLibraryClient() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-3 inline-flex items-center gap-2">
               <Badge variant="outline" dot pulse size="sm" className="font-mono text-xs">
-                All Utilities Directory ({TOOLS.length})
+                {text('All Utilities Directory')} ({TOOLS.length})
               </Badge>
             </div>
 
             <h1 className="text-[32px] font-semibold leading-none tracking-[-1.28px] text-[#171717] sm:text-5xl sm:tracking-[-2.28px] dark:text-[#ededed]">
-              Complete <span className="text-blue-600">Tool Directory</span>
+              {locale === 'en' ? <>Complete <span className="text-blue-600">Tool Directory</span></> : copy.pages.directory.title}
             </h1>
             
             <p className="mx-auto mt-2 max-w-xl text-xs sm:text-sm text-zinc-500 leading-relaxed dark:text-zinc-400">
-              Find calculators, developer helpers, PDF converters, design studios, and everyday utilities. One listing per tool, with no duplicate copies.
+              {locale === 'en' ? 'Find calculators, developer helpers, PDF converters, design studios, and everyday utilities. One listing per tool, with no duplicate copies.' : copy.pages.directory.description}
             </p>
 
             {/* Search Box */}
@@ -124,14 +131,14 @@ export default function ToolsLibraryClient() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   type="search"
-                  aria-label="Search all tools"
-                  placeholder="Search JSON, SIP, PDF, hash, unit converter…"
+                  aria-label={text('Search all tools')}
+                  placeholder={text('Search JSON, SIP, PDF, hash, unit converter…')}
                   className="w-full border-none bg-transparent px-3 py-1 text-sm font-medium text-zinc-950 outline-none placeholder:text-zinc-400 dark:text-zinc-50"
                 />
                 {query ? (
                   <button
                     type="button"
-                    aria-label="Clear search"
+                    aria-label={text('Clear search')}
                     onClick={() => setQuery('')}
                     className="mr-2 text-xs font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
                   >
@@ -161,7 +168,7 @@ export default function ToolsLibraryClient() {
                         : 'border border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-100'
                     }`}
                   >
-                    <span>{name}</span>
+                    <span>{text(name)}</span>
                     <span
                       className={`rounded-full px-1.5 py-0.2 text-[10px] font-mono ${
                         active
@@ -182,21 +189,21 @@ export default function ToolsLibraryClient() {
           <div className="mb-6 flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800">
             <div>
               <h2 className="text-xl font-extrabold tracking-tight text-zinc-950 sm:text-2xl dark:text-zinc-50">
-                {query ? `Search Results (${results.length})` : `${category} Utilities`}
+                {query ? `${text('Search Results')} (${results.length})` : locale === 'en' ? `${category} Utilities` : text(category === 'All' ? 'All tools' : category)}
               </h2>
               <p className="text-xs text-zinc-500 mt-0.5 dark:text-zinc-400">
-                Fast, secure, browser-native computation suites.
+                {text('Fast, secure, browser-native computation suites.')}
               </p>
             </div>
             <Badge variant="mono" size="sm">
-              {results.length} tools
+              {results.length} {locale === 'en' ? 'tools' : text('Tools')}
             </Badge>
           </div>
 
           {results.length === 0 ? (
             <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-12 text-center dark:border-zinc-800 dark:bg-zinc-900">
               <p className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
-                No tools found matching &quot;{query}&quot;.
+                {text('No tools found matching “{query}”.').replace('{query}', () => query)}
               </p>
               <Button
                 variant="outline"
@@ -207,15 +214,16 @@ export default function ToolsLibraryClient() {
                 }}
                 className="mt-4"
               >
-                Clear Search
+                {text('Clear Search')}
               </Button>
             </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {results.map((tool) => {
                 const Icon = tool.icon;
+                const translation = localizedPageCopy(locale, tool.href);
                 return (
-                  <Link key={tool.href} href={tool.href} className="group block">
+                  <Link key={tool.href} href={localizedLink(locale, tool.href)} className="group block">
                     <Card hoverable className="h-full p-5 flex flex-col justify-between">
                       <div>
                         <div className="flex items-center justify-between mb-3">
@@ -223,20 +231,20 @@ export default function ToolsLibraryClient() {
                             <Icon size={20} />
                           </div>
                           <Badge variant="mono" size="sm">
-                            {tool.category}
+                            {text(tool.category)}
                           </Badge>
                         </div>
                         <h3 className="text-base font-bold text-zinc-950 transition-colors group-hover:text-blue-600 mb-1 dark:text-zinc-50 dark:group-hover:text-blue-400">
-                          {tool.title}
+                          {translation?.title ?? text(tool.title)}
                         </h3>
                         <p className="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                          {tool.description}
+                          {translation?.description ?? text(tool.description)}
                         </p>
                       </div>
 
                       <div className="mt-4 pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center gap-1 text-xs font-semibold text-blue-600 dark:text-blue-400">
-                        <span>Open Tool</span>
-                        <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
+                        <span>{text('Open Tool')}</span>
+                        <ArrowRight size={13} className="transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
                       </div>
                     </Card>
                   </Link>

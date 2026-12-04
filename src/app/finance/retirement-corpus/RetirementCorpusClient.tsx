@@ -1,5 +1,6 @@
 'use client';
 
+import { useSiteLocale } from '@/components/layout/SiteLocale';
 import React, { useMemo, useState } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -29,6 +30,7 @@ const RETIREMENT_FAQS = [
 ];
 
 export default function RetirementCorpusClient() {
+  const { text } = useSiteLocale();
   const [monthlyExpense, setMonthlyExpense] = useState<number>(60000);
   const [yearsToRetirement, setYearsToRetirement] = useState<number>(20);
   const [yearsInRetirement, setYearsInRetirement] = useState<number>(25);
@@ -59,17 +61,13 @@ export default function RetirementCorpusClient() {
       <div className={styles.wrapper}>
         <header className={styles.header}>
           <div className="container">
-            <div className="mb-4 inline-flex rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-amber-800">
-              Inflation-Aware Retirement Planner
-            </div>
-            <h1 className={styles.title}>Retirement Corpus Calculator 2026</h1>
+            <div className="mb-4 inline-flex rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-amber-800">{text("Inflation-Aware Retirement Planner")} </div>
+            <h1 className={styles.title}>{text("Retirement Corpus Calculator 2026")}</h1>
             <p className={styles.subtitle}>
               Today&apos;s monthly expense is inflated to the retirement date. That amount times 12 is then discounted as a constant annual payment for the retirement years. Current savings compound monthly until retirement, and the gap is turned into a flat monthly deposit.
             </p>
             <div className="mx-auto mt-6 max-w-[760px] rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-left text-[0.8rem] leading-[1.6] text-amber-900">
-              <strong>Disclaimer:</strong> This is a planning estimate, not a promise. Lifestyle,
-              healthcare, taxes, and market returns can change the number significantly.
-            </div>
+              <strong>{text("Disclaimer:")}</strong> {text("This is a planning estimate, not a promise. Lifestyle, healthcare, taxes, and market returns can change the number significantly.")} </div>
           </div>
         </header>
 
@@ -78,49 +76,49 @@ export default function RetirementCorpusClient() {
             <Card className={styles.inputCard}>
               <div className={styles.inputGroup}>
                 <Input
-                  label="Current Monthly Expense"
+                  label={text("Current Monthly Expense")}
                   type="number"
                   value={monthlyExpense}
                   onChange={(e) => setMonthlyExpense(Number(e.target.value))}
                   prefix="INR"
                 />
                 <Input
-                  label="Years to Retirement"
+                  label={text("Years to Retirement")}
                   type="number"
                   value={yearsToRetirement}
                   onChange={(e) => setYearsToRetirement(Number(e.target.value))}
                   suffix="years"
                 />
                 <Input
-                  label="Years in Retirement"
+                  label={text("Years in Retirement")}
                   type="number"
                   value={yearsInRetirement}
                   onChange={(e) => setYearsInRetirement(Number(e.target.value))}
                   suffix="years"
                 />
                 <Input
-                  label="Expected Inflation (%)"
+                  label={text("Expected Inflation (%)")}
                   type="number"
                   value={inflationRate}
                   onChange={(e) => setInflationRate(Number(e.target.value))}
                   suffix="%"
                 />
                 <Input
-                  label="Pre-Retirement Return (%)"
+                  label={text("Pre-Retirement Return (%)")}
                   type="number"
                   value={preRetirementReturn}
                   onChange={(e) => setPreRetirementReturn(Number(e.target.value))}
                   suffix="%"
                 />
                 <Input
-                  label="Post-Retirement Return (%)"
+                  label={text("Post-Retirement Return (%)")}
                   type="number"
                   value={postRetirementReturn}
                   onChange={(e) => setPostRetirementReturn(Number(e.target.value))}
                   suffix="%"
                 />
                 <Input
-                  label="Current Retirement Savings"
+                  label={text("Current Retirement Savings")}
                   type="number"
                   value={currentSavings}
                   onChange={(e) => setCurrentSavings(Number(e.target.value))}
@@ -131,33 +129,27 @@ export default function RetirementCorpusClient() {
 
             <div className={styles.resultCol}>
               <Card className="rounded-2xl border border-amber-500/30 bg-amber-700 dark:bg-[#1f2430] dark:border-[#333a4d] p-6 text-center text-white sm:p-8 relative">
-                <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-amber-100 dark:text-amber-400">Required Retirement Corpus</h2>
+                <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-amber-100 dark:text-amber-400">{text("Required Retirement Corpus")}</h2>
                 <div className={styles.resultValue}>{formatCurrency(result.corpusNeeded)}</div>
                 <div className={styles.stats}>
                   <div className={styles.statItem}>
-                    <span className={styles.statLabel}>Monthly Saving Needed</span>
+                    <span className={styles.statLabel}>{text("Monthly Saving Needed")}</span>
                     <span className={styles.statVal}>{formatCurrency(result.monthlySavingsNeeded)}</span>
                   </div>
                   <div className={styles.statItem}>
-                    <span className={styles.statLabel}>Future Expense / Month</span>
+                    <span className={styles.statLabel}>{text("Future Expense / Month")}</span>
                     <span className={styles.statVal}>{formatCurrency(result.futureMonthlyExpense)}</span>
                   </div>
                 </div>
                 <Button fullWidth className={styles.btn} onClick={() => window.print()}>
-                  <Printer className="mr-2 size-4" />
-                  Print this calculation
-                </Button>
+                  <Printer className="mr-2 size-4" />{text("Print this calculation")} </Button>
               </Card>
 
               <div className={styles.infoBox}>
                 <div className={`${styles.infoIcon} text-amber-600`}>
                   <Info size={20} />
                 </div>
-                <p className={styles.infoText}>
-                  Retirement planning is a spending problem first and an investing problem second.
-                  Start with the monthly expense you want in the future, inflate it forward, and
-                  then figure out how much capital you need to support that lifestyle.
-                </p>
+                <p className={styles.infoText}>{text("Retirement planning is a spending problem first and an investing problem second. Start with the monthly expense you want in the future, inflate it forward, and then figure out how much capital you need to support that lifestyle.")} </p>
               </div>
             </div>
           </div>
@@ -165,21 +157,20 @@ export default function RetirementCorpusClient() {
           <div className="mx-auto mt-12 max-w-[900px]">
             <Card className="!p-8 bg-[#fff7ed]">
               <h2 className="mb-6 flex items-center gap-2 text-[1.4rem] font-bold text-[#9a3412]">
-                <ShieldCheck className="text-[#ea580c]" /> How the retirement corpus is built
-              </h2>
+                <ShieldCheck className="text-[#ea580c]" /> {text("How the retirement corpus is built")} </h2>
               <div className="grid gap-6 md:grid-cols-2">
                 <div>
-                  <h3 className="mb-3 text-[1.05rem] font-bold text-[#9a3412]">Default at 6% inflation</h3>
+                  <h3 className="mb-3 text-[1.05rem] font-bold text-[#9a3412]">{text("Default at 6% inflation")}</h3>
                   <ul className="flex flex-col gap-3 text-[0.875rem] leading-[1.6] text-[#9a3412]/80">
-                    <li>₹60,000 a month for 20 years becomes about ₹1,92,428 a month.</li>
-                    <li>That is about ₹23,09,138 a year, and it stays at that level during retirement.</li>
+                    <li>{text("₹60,000 a month for 20 years becomes about ₹1,92,428 a month.")}</li>
+                    <li>{text("That is about ₹23,09,138 a year, and it stays at that level during retirement.")}</li>
                   </ul>
                 </div>
                 <div>
-                  <h3 className="mb-3 text-[1.05rem] font-bold text-[#9a3412]">Corpus and the gap</h3>
+                  <h3 className="mb-3 text-[1.05rem] font-bold text-[#9a3412]">{text("Corpus and the gap")}</h3>
                   <ul className="flex flex-col gap-3 text-[0.875rem] leading-[1.6] text-[#9a3412]/80">
-                    <li>25 years of that annual expense, discounted at 5.5%, is a corpus of about ₹3.10 crore.</li>
-                    <li>₹25,00,000 compounded monthly at 10.5% for 20 years is about ₹2.02 crore. The gap is about ₹1.07 crore, which needs about ₹13,142 a month.</li>
+                    <li>{text("25 years of that annual expense, discounted at 5.5%, is a corpus of about ₹3.10 crore.")}</li>
+                    <li>{text("₹25,00,000 compounded monthly at 10.5% for 20 years is about ₹2.02 crore. The gap is about ₹1.07 crore, which needs about ₹13,142 a month.")}</li>
                   </ul>
                 </div>
               </div>
@@ -193,12 +184,8 @@ export default function RetirementCorpusClient() {
           <section className="mx-auto max-w-[900px] px-6 py-16">
             <div className="mb-10 text-center">
               <h2 className="text-[1.8rem] font-black text-[var(--text-primary)]">
-                <Target className="mr-2 inline-block text-amber-600" size={22} />
-                Retirement defaults
-              </h2>
-              <p className="mt-3 text-[1rem] text-[var(--text-secondary)]">
-                Pre-retirement growth is monthly. The retirement corpus is an annual annuity.
-              </p>
+                <Target className="mr-2 inline-block text-amber-600" size={22} />{text("Retirement defaults")} </h2>
+              <p className="mt-3 text-[1rem] text-[var(--text-secondary)]">{text("Pre-retirement growth is monthly. The retirement corpus is an annual annuity.")} </p>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
@@ -207,16 +194,16 @@ export default function RetirementCorpusClient() {
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
                     <BookOpen size={20} />
                   </div>
-                  <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">Before retirement</h3>
+                  <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">{text("Before retirement")}</h3>
                 </div>
                 <ul className="flex flex-col gap-3 text-[0.9rem] leading-[1.6] text-[var(--text-secondary)]">
                   <li className="flex gap-2">
                     <span className="mt-1 shrink-0 text-orange-500">-</span>
-                    <span>Current savings use monthly compounding at the pre-retirement return. The default is 10.5%.</span>
+                    <span>{text("Current savings use monthly compounding at the pre-retirement return. The default is 10.5%.")}</span>
                   </li>
                   <li className="flex gap-2">
                     <span className="mt-1 shrink-0 text-orange-500">-</span>
-                    <span>The monthly deposit uses the same start-of-month formula as the savings-goal calculator.</span>
+                    <span>{text("The monthly deposit uses the same start-of-month formula as the savings-goal calculator.")}</span>
                   </li>
                 </ul>
               </div>
@@ -226,16 +213,16 @@ export default function RetirementCorpusClient() {
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-50 text-green-600">
                     <Wallet size={20} />
                   </div>
-                  <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">During retirement</h3>
+                  <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">{text("During retirement")}</h3>
                 </div>
                 <ul className="flex flex-col gap-3 text-[0.9rem] leading-[1.6] text-[var(--text-secondary)]">
                   <li className="flex gap-2">
                     <span className="mt-1 shrink-0 text-green-500">-</span>
-                    <span>The annual expense stays flat. It is not inflated again each retirement year.</span>
+                    <span>{text("The annual expense stays flat. It is not inflated again each retirement year.")}</span>
                   </li>
                   <li className="flex gap-2">
                     <span className="mt-1 shrink-0 text-green-500">-</span>
-                    <span>The discount rate is the post-retirement return, compounded once a year. The default is 5.5%.</span>
+                    <span>{text("The discount rate is the post-retirement return, compounded once a year. The default is 5.5%.")}</span>
                   </li>
                 </ul>
               </div>
@@ -245,27 +232,27 @@ export default function RetirementCorpusClient() {
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-50 text-cyan-600">
                     <Lightbulb size={20} />
                   </div>
-                  <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">Not applied</h3>
+                  <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">{text("Not applied")}</h3>
                 </div>
                 <div className="grid gap-4 md:grid-cols-2">
                   <ul className="flex flex-col gap-3 text-[0.9rem] leading-[1.6] text-[var(--text-secondary)]">
                     <li className="flex gap-2">
                       <span className="mt-1 shrink-0 text-cyan-500">-</span>
-                      <span>A 4% withdrawal rule is not used.</span>
+                      <span>{text("A 4% withdrawal rule is not used.")}</span>
                     </li>
                     <li className="flex gap-2">
                       <span className="mt-1 shrink-0 text-cyan-500">-</span>
-                      <span>Tax and healthcare costs are not added on top of the expense.</span>
+                      <span>{text("Tax and healthcare costs are not added on top of the expense.")}</span>
                     </li>
                   </ul>
                   <ul className="flex flex-col gap-3 text-[0.9rem] leading-[1.6] text-[var(--text-secondary)]">
                     <li className="flex gap-2">
                       <span className="mt-1 shrink-0 text-cyan-500">-</span>
-                      <span>A mutual-fund systematic withdrawal plan is not modeled.</span>
+                      <span>{text("A mutual-fund systematic withdrawal plan is not modeled.")}</span>
                     </li>
                     <li className="flex gap-2">
                       <span className="mt-1 shrink-0 text-cyan-500">-</span>
-                      <span>Amounts are formatted in rupees.</span>
+                      <span>{text("Amounts are formatted in rupees.")}</span>
                     </li>
                   </ul>
                 </div>

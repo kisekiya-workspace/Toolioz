@@ -1,5 +1,6 @@
 'use client';
 
+import { useSiteLocale } from '@/components/layout/SiteLocale';
 import React, { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -30,6 +31,7 @@ const MORTGAGE_FAQS = [
 ];
 
 export default function MortgageClient() {
+  const { text } = useSiteLocale();
   const [principal, setPrincipal] = useState<number>(300000);
   const [rate, setRate] = useState<number>(6.8);
   const [years, setYears] = useState<number>(30);
@@ -64,11 +66,10 @@ export default function MortgageClient() {
       <div className={styles.wrapper}>
         <header className={styles.header}>
           <div className="container">
-            <h1 className={styles.title}>Mortgage Calculator 2026</h1>
-            <p className={styles.subtitle}>A mortgage payment is the monthly amount that repays principal and interest over the loan term. The standard formula uses the loan balance, the annual rate divided by 12, and the number of months.</p>
+            <h1 className={styles.title}>{text("Mortgage Calculator 2026")}</h1>
+            <p className={styles.subtitle}>{text("A mortgage payment is the monthly amount that repays principal and interest over the loan term. The standard formula uses the loan balance, the annual rate divided by 12, and the number of months.")}</p>
             <div className="mx-auto mt-6 max-w-[700px] rounded-lg border border-[#fbbf24] bg-[#fffbeb] px-4 py-3 text-left text-[0.8rem] leading-[1.6] text-[#92400e]">
-              <strong>⚠️ Disclaimer:</strong> The payment is principal and interest only. Property tax, insurance, PMI, and HOA fees are not included. The 6.8% rate is an illustrative default.
-            </div>
+              <strong>{text("⚠️ Disclaimer:")}</strong> {text("The payment is principal and interest only. Property tax, insurance, PMI, and HOA fees are not included. The 6.8% rate is an illustrative default.")} </div>
           </div>
         </header>
 
@@ -77,21 +78,21 @@ export default function MortgageClient() {
             <Card className={styles.inputCard}>
               <div className={styles.inputGroup}>
                 <Input 
-                  label="Loan Amount" 
+                  label={text("Loan Amount")}
                   type="number" 
                   value={principal} 
                   onChange={(e) => setPrincipal(Number(e.target.value))}
                   prefix="$"
                 />
                 <Input 
-                  label="Annual Interest Rate (%)" 
+                  label={text("Annual Interest Rate (%)")}
                   type="number" 
                   value={rate} 
                   onChange={(e) => setRate(Number(e.target.value))}
                   suffix="%"
                 />
                 <Input 
-                  label="Loan Term (Years)" 
+                  label={text("Loan Term (Years)")}
                   type="number" 
                   value={years} 
                   onChange={(e) => setYears(Number(e.target.value))}
@@ -102,15 +103,15 @@ export default function MortgageClient() {
 
             <div className={styles.resultCol}>
               <Card className="rounded-2xl border border-violet-500/30 bg-violet-700 dark:bg-[#1f2430] dark:border-[#333a4d] p-6 text-center text-white sm:p-8 relative">
-                <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-violet-100 dark:text-violet-400">Monthly Mortgage Payment</h2>
+                <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-violet-100 dark:text-violet-400">{text("Monthly Mortgage Payment")}</h2>
                 <div className={styles.resultValue}>{formatCurrency(result)}</div>
                 <div className={styles.stats}>
                   <div className={styles.statItem}>
-                    <span className={styles.statLabel}>Total Payback</span>
+                    <span className={styles.statLabel}>{text("Total Payback")}</span>
                     <span className={styles.statVal}>{formatCurrency(result * years * 12)}</span>
                   </div>
                   <div className={styles.statItem}>
-                    <span className={styles.statLabel}>Total Interest</span>
+                    <span className={styles.statLabel}>{text("Total Interest")}</span>
                     <span className={styles.statVal}>{formatCurrency((result * years * 12) - principal)}</span>
                   </div>
                 </div>
@@ -119,31 +120,27 @@ export default function MortgageClient() {
                   className={styles.btn}
                   onClick={() => window.print()}
                 >
-                  <Printer className="mr-2 size-4" />
-                  Print this calculation
-                </Button>
+                  <Printer className="mr-2 size-4" />{text("Print this calculation")} </Button>
               </Card>
 
               <div className={styles.infoBox}>
                 <div className={`${styles.infoIcon} text-violet-500`}><Info size={20} /></div>
-                <p className={styles.infoText}>
-                  The payment is M = P [ i(1 + i)^n ] / [ (1 + i)^n − 1 ]. i is the annual rate divided by 12, and n is the term in months. There is no down-payment field.
-                </p>
+                <p className={styles.infoText}>{text("The payment is M = P [ i(1 + i)^n ] / [ (1 + i)^n − 1 ]. i is the annual rate divided by 12, and n is the term in months. There is no down-payment field.")} </p>
               </div>
             </div>
           </div>
 
           {/* Amortization Breakdown Table */}
           <div className="mt-12 rounded-2xl border border-[var(--border)] bg-white p-6">
-            <h3 className="mb-4 text-xl font-bold text-[var(--text-primary)]">Mortgage Amortization Schedule (Yearly)</h3>
+            <h3 className="mb-4 text-xl font-bold text-[var(--text-primary)]">{text("Mortgage Amortization Schedule (Yearly)")}</h3>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm border-collapse min-w-[500px]">
                 <thead>
                   <tr className="border-b border-[var(--border)] bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
-                    <th className="p-3 font-bold">Year</th>
-                    <th className="p-3 font-bold">Principal Paid</th>
-                    <th className="p-3 font-bold">Interest Paid</th>
-                    <th className="p-3 font-bold">Remaining Balance</th>
+                    <th className="p-3 font-bold">{text("Year")}</th>
+                    <th className="p-3 font-bold">{text("Principal Paid")}</th>
+                    <th className="p-3 font-bold">{text("Interest Paid")}</th>
+                    <th className="p-3 font-bold">{text("Remaining Balance")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -166,7 +163,7 @@ export default function MortgageClient() {
 
                       return (
                         <tr key={year} className="hover:bg-slate-50/50">
-                          <td className="p-3 font-bold text-slate-900">Year {year}</td>
+                          <td className="p-3 font-bold text-slate-900">{text("Year")} {year}</td>
                           <td className="p-3 text-emerald-600 font-medium">{formatCurrency(yearPrincipal)}</td>
                           <td className="p-3 text-amber-600 font-medium">{formatCurrency(yearInterest)}</td>
                           <td className="p-3 font-bold text-slate-900">{formatCurrency(Math.max(0, balance))}</td>
@@ -188,23 +185,22 @@ export default function MortgageClient() {
         <div className="mx-auto mt-12 max-w-[900px]">
           <Card className="!p-8 bg-[#f5f3ff]">
             <h2 className="mb-6 text-[1.4rem] font-bold text-[#5b21b6] flex items-center gap-2">
-              <ShieldCheck className="text-[#8b5cf6]" /> What the payment leaves out
-            </h2>
+              <ShieldCheck className="text-[#8b5cf6]" /> {text("What the payment leaves out")} </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div>
-                <h3 className="mb-3 text-[1.05rem] font-bold text-[#5b21b6]">Not in the formula</h3>
+                <h3 className="mb-3 text-[1.05rem] font-bold text-[#5b21b6]">{text("Not in the formula")}</h3>
                 <ul className="flex flex-col gap-3 text-[0.875rem] leading-[1.6] text-[#5b21b6]/80">
-                  <li><strong>Taxes and insurance:</strong> Property tax, PMI, and HOA fees are not added.</li>
-                  <li><strong>No Section 24 or 80C:</strong> Indian interest and principal deductions are not calculated.</li>
-                  <li><strong>No extra payments:</strong> One extra payment a year is not modeled.</li>
+                  <li><strong>{text("Taxes and insurance:")}</strong> {text("Property tax, PMI, and HOA fees are not added.")}</li>
+                  <li><strong>{text("No Section 24 or 80C:")}</strong> {text("Indian interest and principal deductions are not calculated.")}</li>
+                  <li><strong>{text("No extra payments:")}</strong> {text("One extra payment a year is not modeled.")}</li>
                 </ul>
               </div>
               <div>
-                <h3 className="mb-3 text-[1.05rem] font-bold text-[#5b21b6]">Same rate, two terms</h3>
+                <h3 className="mb-3 text-[1.05rem] font-bold text-[#5b21b6]">{text("Same rate, two terms")}</h3>
                 <ul className="flex flex-col gap-3 text-[0.875rem] leading-[1.6] text-[#5b21b6]/80">
-                  <li><strong>30 years:</strong> $300,000 at 6.8% is about $1,956 a month.</li>
-                  <li><strong>Interest:</strong> About $404,079 over 360 payments.</li>
-                  <li><strong>15 years:</strong> The same balance and rate is about $2,663 a month and about $179,349 of interest.</li>
+                  <li><strong>{text("30 years:")}</strong> {text("$300,000 at 6.8% is about $1,956 a month.")}</li>
+                  <li><strong>{text("Interest:")}</strong> {text("About $404,079 over 360 payments.")}</li>
+                  <li><strong>{text("15 years:")}</strong> {text("The same balance and rate is about $2,663 a month and about $179,349 of interest.")}</li>
                 </ul>
               </div>
             </div>
@@ -214,8 +210,8 @@ export default function MortgageClient() {
         {/* Real-World Tips Section */}
         <section className="mx-auto max-w-[900px] px-6 py-16">
           <div className="mb-10 text-center">
-            <h2 className="text-[1.8rem] font-black text-[var(--text-primary)]">How this payment is built</h2>
-            <p className="mt-3 text-[1rem] text-[var(--text-secondary)]">One balance, one annual rate, and a term in years. The rate does not change when the term changes.</p>
+            <h2 className="text-[1.8rem] font-black text-[var(--text-primary)]">{text("How this payment is built")}</h2>
+            <p className="mt-3 text-[1rem] text-[var(--text-secondary)]">{text("One balance, one annual rate, and a term in years. The rate does not change when the term changes.")}</p>
           </div>
           
           <div className="grid gap-6 md:grid-cols-2">
@@ -224,13 +220,13 @@ export default function MortgageClient() {
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
                   <BookOpen size={20} />
                 </div>
-                <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">Starting example</h3>
+                <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">{text("Starting example")}</h3>
               </div>
               <ul className="flex flex-col gap-3 text-[0.9rem] leading-[1.6] text-[var(--text-secondary)]">
-                <li className="flex gap-2"><span className="mt-1 shrink-0 text-purple-500">•</span><span><strong>Inputs:</strong> $300,000, 6.8% a year, 30 years.</span></li>
-                <li className="flex gap-2"><span className="mt-1 shrink-0 text-purple-500">•</span><span><strong>Payment:</strong> About $1,956 a month.</span></li>
-                <li className="flex gap-2"><span className="mt-1 shrink-0 text-purple-500">•</span><span><strong>Interest:</strong> About $404,079. Total paid is about $704,079.</span></li>
-                <li className="flex gap-2"><span className="mt-1 shrink-0 text-purple-500">•</span><span><strong>Schedule:</strong> A month-by-month table is not shown.</span></li>
+                <li className="flex gap-2"><span className="mt-1 shrink-0 text-purple-500">•</span><span><strong>{text("Inputs:")}</strong> {text("$300,000, 6.8% a year, 30 years.")}</span></li>
+                <li className="flex gap-2"><span className="mt-1 shrink-0 text-purple-500">•</span><span><strong>{text("Payment:")}</strong> {text("About $1,956 a month.")}</span></li>
+                <li className="flex gap-2"><span className="mt-1 shrink-0 text-purple-500">•</span><span><strong>{text("Interest:")}</strong> {text("About $404,079. Total paid is about $704,079.")}</span></li>
+                <li className="flex gap-2"><span className="mt-1 shrink-0 text-purple-500">•</span><span><strong>{text("Schedule:")}</strong> {text("A month-by-month table is not shown.")}</span></li>
               </ul>
             </div>
 
@@ -239,13 +235,13 @@ export default function MortgageClient() {
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-red-600">
                   <AlertTriangle size={20} />
                 </div>
-                <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">Not added</h3>
+                <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">{text("Not added")}</h3>
               </div>
               <ul className="flex flex-col gap-3 text-[0.9rem] leading-[1.6] text-[var(--text-secondary)]">
-                <li className="flex gap-2"><span className="mt-1 shrink-0 text-red-500">•</span><span><strong>PMI, tax, insurance, HOA:</strong> None of these are in the payment.</span></li>
-                <li className="flex gap-2"><span className="mt-1 shrink-0 text-red-500">•</span><span><strong>Down payment:</strong> There is no purchase-price field. The amount entered is the balance.</span></li>
-                <li className="flex gap-2"><span className="mt-1 shrink-0 text-red-500">•</span><span><strong>Fees:</strong> Points and closing costs are not subtracted from the rate.</span></li>
-                <li className="flex gap-2"><span className="mt-1 shrink-0 text-red-500">•</span><span><strong>FHA and VA:</strong> Those loan types are not separate formulas.</span></li>
+                <li className="flex gap-2"><span className="mt-1 shrink-0 text-red-500">•</span><span><strong>{text("PMI, tax, insurance, HOA:")}</strong> {text("None of these are in the payment.")}</span></li>
+                <li className="flex gap-2"><span className="mt-1 shrink-0 text-red-500">•</span><span><strong>{text("Down payment:")}</strong> {text("There is no purchase-price field. The amount entered is the balance.")}</span></li>
+                <li className="flex gap-2"><span className="mt-1 shrink-0 text-red-500">•</span><span><strong>{text("Fees:")}</strong> {text("Points and closing costs are not subtracted from the rate.")}</span></li>
+                <li className="flex gap-2"><span className="mt-1 shrink-0 text-red-500">•</span><span><strong>{text("FHA and VA:")}</strong> {text("Those loan types are not separate formulas.")}</span></li>
               </ul>
             </div>
 
@@ -254,17 +250,17 @@ export default function MortgageClient() {
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
                   <Lightbulb size={20} />
                 </div>
-                <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">15 years at the same 6.8%</h3>
+                <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">{text("15 years at the same 6.8%")}</h3>
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <ul className="flex flex-col gap-3 text-[0.9rem] leading-[1.6] text-[var(--text-secondary)]">
-                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-amber-500">✅</span><span>Payment is about $2,663 a month, about 36% above the 30-year payment.</span></li>
-                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-amber-500">✅</span><span>Interest is about $179,349, versus about $404,079 over 30 years.</span></li>
-                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-amber-500">✅</span><span>The shorter term does not receive a lower rate in this calculator.</span></li>
+                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-amber-500">✅</span><span>{text("Payment is about $2,663 a month, about 36% above the 30-year payment.")}</span></li>
+                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-amber-500">✅</span><span>{text("Interest is about $179,349, versus about $404,079 over 30 years.")}</span></li>
+                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-amber-500">✅</span><span>{text("The shorter term does not receive a lower rate in this calculator.")}</span></li>
                 </ul>
                 <ul className="flex flex-col gap-3 text-[0.9rem] leading-[1.6] text-[var(--text-secondary)]">
-                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-amber-500">✅</span><span>Extra payments are not applied.</span></li>
-                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-amber-500">✅</span><span>Currency formatting is US dollars.</span></li>
+                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-amber-500">✅</span><span>{text("Extra payments are not applied.")}</span></li>
+                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-amber-500">✅</span><span>{text("Currency formatting is US dollars.")}</span></li>
                 </ul>
               </div>
             </div>

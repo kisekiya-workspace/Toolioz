@@ -28,7 +28,7 @@ export interface ToolPageShellProps {
   relatedIds?: string[];
   relatedCategoryId?: string;
   breadcrumbs: Array<{ name: string; url: string }>;
-  accuracyNote?: string;
+  accuracyNote?: string | false;
 }
 
 export function ToolPageShell({
@@ -72,7 +72,7 @@ export function ToolPageShell({
         </div>
 
         <section className="container pb-12 pt-2">{children}</section>
-        <ToolAccuracyNote extra={accuracyNote} />
+        {accuracyNote !== false && <ToolAccuracyNote extra={accuracyNote} />}
 
         <SEOSection
           title={seoTitle}

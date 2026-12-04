@@ -8,12 +8,12 @@ export const metadata: Metadata = {
   description:
     'Merges PDF files into one document in the chosen page order, with the files kept in the browser.',
   alternates: {
-    canonical: 'https://toolioz.com/pdftools/merge-pdf',
+    canonical: 'https://toolioz.com/en/pdftools/merge-pdf',
   },
   openGraph: {
     title: 'Merge PDF Online | Toolioz',
     description: 'Upload multiple PDFs, merge in order, and download one combined document.',
-    url: 'https://toolioz.com/pdftools/merge-pdf',
+    url: 'https://toolioz.com/en/pdftools/merge-pdf',
     type: 'website',
     images: [
       {
@@ -42,7 +42,7 @@ export default function MergePdfPage() {
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'All',
     isAccessibleForFree: true,
-    url: 'https://toolioz.com/pdftools/merge-pdf',
+    url: 'https://toolioz.com/en/pdftools/merge-pdf',
     provider: {
       '@type': 'Organization',
       name: 'Toolioz',

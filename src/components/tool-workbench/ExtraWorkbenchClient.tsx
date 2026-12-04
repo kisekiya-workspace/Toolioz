@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { CheckCircle2, Copy, Download, FileUp, RotateCcw, Sparkles, WandSparkles, XCircle } from 'lucide-react';
+import { useSiteLocale } from '@/components/layout/SiteLocale';
 import type { NewToolDefinition } from '@/lib/new-tool-catalog';
 import {
   DEFAULT_CHMOD_BITS,
@@ -89,30 +90,32 @@ function ResultBox({
   value: string;
   filename: string;
 }) {
+  const { text } = useSiteLocale();
   if (!value) return null;
   return (
     <div className="overflow-hidden rounded-2xl border border-zinc-200 dark:border-zinc-800">
       <div className="flex flex-wrap items-center justify-between gap-3 bg-zinc-100 dark:bg-zinc-800 px-4 py-3">
         <strong className="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-50">
-          Result Ready
+          {text('Result ready')}
         </strong>
         <div className="flex flex-wrap gap-2">
           <button
             className="rounded-lg bg-white dark:bg-zinc-700 px-3 py-1.5 text-xs font-bold text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-600 transition cursor-pointer"
             onClick={() => copyText(value)}
           >
-            <Copy className="mr-1 inline" size={14} /> Copy
+            <Copy className="mr-1 inline" size={14} /> {text("Copy")}
           </button>
           <button
             className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700 transition cursor-pointer"
             onClick={() => downloadBlob(value, filename, 'text/plain;charset=utf-8')}
           >
-            <Download className="mr-1 inline" size={14} /> Download
+            <Download className="mr-1 inline" size={14} /> {text("Download")}
           </button>
         </div>
       </div>
       <textarea
         readOnly
+        dir="auto"
         className="min-h-48 w-full resize-y border-0 bg-zinc-50 dark:bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-900 dark:text-zinc-100 outline-none"
         value={value}
       />
@@ -129,6 +132,7 @@ function PermissionColumn({
   triplet: PermissionTriplet;
   onChange: (next: PermissionTriplet) => void;
 }) {
+  const { text } = useSiteLocale();
   return (
     <fieldset className="rounded-xl border border-zinc-200 bg-zinc-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
       <legend className="px-1 text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">{label}</legend>
@@ -140,7 +144,7 @@ function PermissionColumn({
             checked={triplet[key]}
             onChange={(event) => onChange({ ...triplet, [key]: event.target.checked })}
           />
-          {key === 'r' ? 'Read' : key === 'w' ? 'Write' : 'Execute'}
+          {text(key === 'r' ? 'Read' : key === 'w' ? 'Write' : 'Execute')}
         </label>
       ))}
     </fieldset>
@@ -148,6 +152,7 @@ function PermissionColumn({
 }
 
 export default function ExtraWorkbenchClient({ tool }: { tool: NewToolDefinition }) {
+  const { text } = useSiteLocale();
   const mode = tool.mode;
   const initialInput = SAMPLE_DATA[mode] || '';
   const [input, setInput] = useState(initialInput);
@@ -270,18 +275,18 @@ export default function ExtraWorkbenchClient({ tool }: { tool: NewToolDefinition
       <ToolWorkbench tool={tool}>
         <div className="space-y-6">
           <div className="grid gap-3 sm:grid-cols-3">
-            <PermissionColumn label="Owner" triplet={bits.owner} onChange={(triplet) => setRole('owner', triplet)} />
-            <PermissionColumn label="Group" triplet={bits.group} onChange={(triplet) => setRole('group', triplet)} />
-            <PermissionColumn label="Others" triplet={bits.other} onChange={(triplet) => setRole('other', triplet)} />
+            <PermissionColumn label={text('Owner')} triplet={bits.owner} onChange={(triplet) => setRole('owner', triplet)} />
+            <PermissionColumn label={text('Group')} triplet={bits.group} onChange={(triplet) => setRole('group', triplet)} />
+            <PermissionColumn label={text('Others')} triplet={bits.other} onChange={(triplet) => setRole('other', triplet)} />
           </div>
           <label className="block max-w-xs text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-            Octal mode
+            {text("Octal mode")}
             <span className="mt-2 flex gap-2">
               <input className={fieldClass} value={octalDraft} onChange={(event) => setOctalDraft(event.target.value)} inputMode="numeric" />
-              <button className={secondaryButtonClass} onClick={applyOctal} type="button">Apply</button>
+              <button className={secondaryButtonClass} onClick={applyOctal} type="button">{text("Apply")}</button>
             </span>
           </label>
-          {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">{error}</p>}
+          {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">{text(error)}</p>}
           <div className="grid gap-3 sm:grid-cols-3">
             {[
               ['Octal', chmod.octal],
@@ -289,13 +294,13 @@ export default function ExtraWorkbenchClient({ tool }: { tool: NewToolDefinition
               ['Command', chmod.command],
             ].map(([label, value]) => (
               <div key={label} className="rounded-xl border border-zinc-200 bg-zinc-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
-                <p className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{label}</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{text(label)}</p>
                 <p className="mt-2 font-mono text-xl font-bold text-zinc-950 dark:text-zinc-50">{value}</p>
               </div>
             ))}
           </div>
           <button className={primaryButtonClass} type="button" onClick={() => copyText(chmod.command)}>
-            <Copy size={16} /> Copy chmod command
+            <Copy size={16} /> {text("Copy chmod command")}
           </button>
         </div>
       </ToolWorkbench>
@@ -314,14 +319,14 @@ export default function ExtraWorkbenchClient({ tool }: { tool: NewToolDefinition
         <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-              Foreground
+              {text("Foreground")}
               <span className="mt-2 flex gap-2">
                 <input className="h-10 w-14 cursor-pointer rounded-lg border border-zinc-200 dark:border-zinc-700" type="color" value={foreground} onChange={(event) => setForeground(event.target.value)} />
                 <input className={fieldClass} value={foreground} onChange={(event) => setForeground(event.target.value)} />
               </span>
             </label>
             <label className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-              Background
+              {text("Background")}
               <span className="mt-2 flex gap-2">
                 <input className="h-10 w-14 cursor-pointer rounded-lg border border-zinc-200 dark:border-zinc-700" type="color" value={background} onChange={(event) => setBackground(event.target.value)} />
                 <input className={fieldClass} value={background} onChange={(event) => setBackground(event.target.value)} />
@@ -329,11 +334,11 @@ export default function ExtraWorkbenchClient({ tool }: { tool: NewToolDefinition
             </label>
           </div>
           <div className="rounded-xl border border-zinc-200 p-6 text-center dark:border-zinc-800" style={{ background, color: foreground }}>
-            <p className="text-2xl font-bold">The quick brown fox jumps over the lazy dog</p>
-            <p className="mt-2 text-xs">Sample text preview at standard reading scale.</p>
+            <p className="text-2xl font-bold">{text("The quick brown fox jumps over the lazy dog")}</p>
+            <p className="mt-2 text-xs">{text("Sample text preview at standard reading scale.")}</p>
           </div>
           {contrast.error ? (
-            <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">{contrast.error}</p>
+            <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">{text(contrast.error)}</p>
           ) : (
             <>
               <p className="text-3xl font-black tabular-nums text-zinc-950 dark:text-zinc-50">{contrast.ratio.toFixed(2)}:1</p>
@@ -341,7 +346,7 @@ export default function ExtraWorkbenchClient({ tool }: { tool: NewToolDefinition
                 {checks.map(([label, pass]) => (
                   <p key={label} className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold ${pass ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300' : 'border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300'}`}>
                     {pass ? <CheckCircle2 size={15} /> : <XCircle size={15} />}
-                    {label}
+                    {text(label)}
                   </p>
                 ))}
               </div>
@@ -365,8 +370,8 @@ export default function ExtraWorkbenchClient({ tool }: { tool: NewToolDefinition
       <div className="space-y-6">
         {mode === 'html-entities' && (
           <div className="flex flex-wrap gap-2">
-            <button className={htmlDirection === 'encode' ? primaryButtonClass : secondaryButtonClass} type="button" onClick={() => setHtmlDirection('encode')}>Encode</button>
-            <button className={htmlDirection === 'decode' ? primaryButtonClass : secondaryButtonClass} type="button" onClick={() => setHtmlDirection('decode')}>Decode</button>
+            <button className={htmlDirection === 'encode' ? primaryButtonClass : secondaryButtonClass} type="button" onClick={() => setHtmlDirection('encode')}>{text("Encode")}</button>
+            <button className={htmlDirection === 'decode' ? primaryButtonClass : secondaryButtonClass} type="button" onClick={() => setHtmlDirection('decode')}>{text("Decode")}</button>
           </div>
         )}
         {mode === 'csv-json' && (
@@ -389,7 +394,7 @@ export default function ExtraWorkbenchClient({ tool }: { tool: NewToolDefinition
         )}
         {mode === 'subtitle-shift' && (
           <label className="block text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-            Timing Offset (Milliseconds) — positive delays (+1000ms), negative advances (-500ms)
+            {text("Timing Offset (Milliseconds) — positive delays (+1000ms), negative advances (-500ms)")}
             <input
               type="number"
               step="100"
@@ -402,11 +407,11 @@ export default function ExtraWorkbenchClient({ tool }: { tool: NewToolDefinition
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-            Input Data
+            {text("Input Data")}
           </label>
           <div className="flex flex-wrap items-center gap-2">
             <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 transition">
-              <FileUp size={13} /> Upload File
+              <FileUp size={13} /> {text("Upload File")}
               <input type="file" accept={fileAccept} className="hidden" onChange={handleFileUpload} />
             </label>
             {SAMPLE_DATA[mode] && (
@@ -415,7 +420,7 @@ export default function ExtraWorkbenchClient({ tool }: { tool: NewToolDefinition
                 className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 transition cursor-pointer"
                 onClick={loadSample}
               >
-                <Sparkles size={13} /> Load Sample
+                <Sparkles size={13} /> {text("Load Sample")}
               </button>
             )}
             <button
@@ -423,26 +428,27 @@ export default function ExtraWorkbenchClient({ tool }: { tool: NewToolDefinition
               className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 transition cursor-pointer"
               onClick={clearAll}
             >
-              <RotateCcw size={13} /> Clear
+              <RotateCcw size={13} /> {text("Clear")}
             </button>
           </div>
         </div>
 
         <textarea
           className={`${areaClass} min-h-48 font-mono text-xs`}
-          placeholder="Paste or upload your content here..."
+          placeholder={text('Paste or upload your content here...')}
+          dir="auto"
           value={input}
           onChange={(event) => setInput(event.target.value)}
         />
 
         {error && (
           <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300">
-            {error}
+            {text(error)}
           </p>
         )}
 
         <button className={primaryButtonClass} type="button" onClick={run}>
-          <WandSparkles size={16} /> Generate result
+          <WandSparkles size={16} /> {text('Generate result')}
         </button>
 
         <ResultBox

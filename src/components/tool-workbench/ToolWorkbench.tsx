@@ -9,6 +9,9 @@ import { Badge } from '@/components/ui/badge';
 import { Footer } from '@/components/layout/Footer';
 import { WORKBENCH_GUIDES } from '@/lib/tool-workbench-guides';
 import { PUBLIC_TOOLS } from '@/lib/tools';
+import { useSiteLocale } from '@/components/layout/SiteLocale';
+import { localizedLink } from '@/lib/localized-routes';
+import { localizedPageCopy } from '@/lib/localized-copy';
 
 export const fieldClass =
   'w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-50 outline-none transition focus:border-blue-600 dark:focus:border-blue-500';
@@ -25,6 +28,8 @@ export function ToolWorkbench({
   tool: NewToolDefinition;
   children: ReactNode;
 }) {
+  const { locale, text } = useSiteLocale();
+  const translation = localizedPageCopy(locale, tool.path);
   const category = tool.group === 'audio' ? 'audiotools' : tool.group === 'pdf' ? 'pdftools' : tool.group === 'image' ? 'design' : 'devtools';
   const home = `/${category}`;
   const guide = WORKBENCH_GUIDES[tool.mode];
@@ -48,14 +53,14 @@ export function ToolWorkbench({
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-3 inline-flex items-center gap-2">
               <Badge variant="outline" dot pulse size="sm" className="font-mono text-xs">
-                {groupLabel}
+                {text(groupLabel)}
               </Badge>
             </div>
             <h1 className="text-3xl font-extrabold tracking-tight text-zinc-950 sm:text-4xl md:text-5xl dark:text-zinc-50">
-              {tool.title}
+              {translation?.title ?? text(tool.title)}
             </h1>
             <p className="mx-auto mt-2 max-w-2xl text-xs sm:text-sm text-zinc-500 leading-relaxed dark:text-zinc-400">
-              {tool.description}
+              {translation?.description ?? text(tool.description)}
             </p>
           </div>
         </header>
@@ -65,7 +70,18 @@ export function ToolWorkbench({
           <Card className="p-6 sm:p-8 space-y-6">
             {children}
           </Card>
-          {guide && <section className="mt-8 rounded-2xl border border-zinc-200 p-5 sm:p-6 dark:border-zinc-800" aria-label="Tool instructions"><h2 className="text-lg font-semibold">How to use {tool.shortTitle}</h2><ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-zinc-600 dark:text-zinc-400">{guide.steps.map(step => <li key={step}>{step}</li>)}</ol><h3 className="mt-5 text-sm font-semibold">A practical example</h3><p className="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-400">{guide.example}</p><h3 className="mt-5 text-sm font-semibold">What to check before using the result</h3><p className="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-400">{guide.limitation}</p></section>}
+          {guide && (
+            <section className="mt-8 rounded-2xl border border-zinc-200 p-5 sm:p-6 dark:border-zinc-800" aria-label={text('Tool instructions')}>
+              <h2 className="text-lg font-semibold">{text('How to use {title}').replace('{title}', translation?.title ?? text(tool.shortTitle))}</h2>
+              <ol className="mt-3 list-decimal space-y-2 ps-5 text-sm leading-6 text-zinc-600 dark:text-zinc-400">
+                {guide.steps.map((step) => <li key={step}>{text(step)}</li>)}
+              </ol>
+              <h3 className="mt-5 text-sm font-semibold">{text('A practical example')}</h3>
+              <p className="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-400">{text(guide.example)}</p>
+              <h3 className="mt-5 text-sm font-semibold">{text('What to check before using the result')}</h3>
+              <p className="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-400">{text(guide.limitation)}</p>
+            </section>
+          )}
 
           {/* Guarantee Badges */}
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
@@ -92,16 +108,23 @@ export function ToolWorkbench({
                     <Icon size={15} />
                   </span>
                   <h3 className="font-bold text-xs sm:text-sm text-zinc-950 dark:text-zinc-50">
-                    {title}
+                    {text(title)}
                   </h3>
                 </div>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                  {desc}
+                  {text(desc)}
                 </p>
               </Card>
             ))}
           </div>
-          <nav aria-label="Related tools" className="mt-8 flex flex-wrap gap-3 text-sm"><Link href={home} className="font-medium text-blue-700 underline-offset-4 hover:underline dark:text-blue-400">Browse {groupLabel.toLowerCase()}</Link>{related.map(item => <Link key={item.id} href={item.href} className="text-zinc-600 underline-offset-4 hover:underline dark:text-zinc-400">{item.title}</Link>)}</nav>
+          <nav aria-label={text('Related tools')} className="mt-8 flex flex-wrap gap-3 text-sm">
+            <Link href={localizedLink(locale, home)} className="font-medium text-blue-700 underline-offset-4 hover:underline dark:text-blue-400">
+              {text('Browse {category}').replace('{category}', locale === 'en' ? groupLabel.toLowerCase() : text(groupLabel))}
+            </Link>
+            {related.map((item) => (
+              <Link key={item.id} href={localizedLink(locale, item.href)} className="text-zinc-600 underline-offset-4 hover:underline dark:text-zinc-400">{localizedPageCopy(locale, item.href)?.title ?? text(item.title)}</Link>
+            ))}
+          </nav>
         </section>
       </div>
 

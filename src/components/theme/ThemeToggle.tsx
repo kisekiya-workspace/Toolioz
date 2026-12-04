@@ -2,24 +2,32 @@
 
 import React, { useEffect, useState } from 'react';
 import { useTheme } from './ThemeProvider';
-import { Sun, Moon, Monitor } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import { Sun, Moon } from 'lucide-react';
+import type { Locale } from '@/lib/localized-routes';
 
 interface ThemeToggleProps {
   className?: string;
   variant?: 'ghost' | 'outline' | 'default';
   size?: 'sm' | 'default' | 'icon' | 'icon-sm';
   showLabel?: boolean;
+  locale?: Locale;
 }
+
+const themeLabels: Record<Locale, [toggle: string, light: string, dark: string]> = {
+  en: ['Toggle theme', 'Switch to light mode', 'Switch to dark mode'],
+  hi: ['थीम बदलें', 'लाइट मोड चुनें', 'डार्क मोड चुनें'],
+  'zh-hans': ['切换主题', '切换到浅色模式', '切换到深色模式'],
+  ar: ['تبديل المظهر', 'التبديل إلى الوضع الفاتح', 'التبديل إلى الوضع الداكن'],
+};
 
 export function ThemeToggle({
   className = '',
-  variant = 'ghost',
-  size = 'icon-sm',
   showLabel = false,
+  locale = 'en',
 }: ThemeToggleProps) {
-  const { theme, resolvedTheme, setTheme, toggleTheme } = useTheme();
+  const { theme, resolvedTheme, toggleTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const [toggleLabel, lightLabel, darkLabel] = themeLabels[locale];
 
   useEffect(() => {
     setMounted(true);
@@ -29,7 +37,7 @@ export function ThemeToggle({
     return (
       <button
         type="button"
-        aria-label="Toggle theme"
+        aria-label={toggleLabel}
         className={`flex size-8 items-center justify-center rounded-[6px] text-[#8f8f8f] ${className}`}
       >
         <span className="size-4 rounded-full bg-zinc-200 dark:bg-zinc-800 animate-pulse" />
@@ -38,13 +46,14 @@ export function ThemeToggle({
   }
 
   const isDark = resolvedTheme === 'dark';
+  const action = isDark ? lightLabel : darkLabel;
 
   return (
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
-      title={`Current: ${theme} mode (Click to toggle)`}
+      aria-label={action}
+      title={locale === 'en' ? `Current: ${theme} mode (Click to toggle)` : action}
       className={`relative flex size-8 items-center justify-center rounded-[6px] text-[#4d4d4d] hover:bg-[#ebebeb] hover:text-[#171717] dark:text-[#a1a1a1] dark:hover:bg-[#262626] dark:hover:text-[#ededed] ${className}`}
     >
       {isDark ? (
@@ -54,7 +63,7 @@ export function ThemeToggle({
       )}
       {showLabel && (
         <span className="ml-2 text-xs font-medium capitalize">
-          {isDark ? 'Light Mode' : 'Dark Mode'}
+          {locale === 'en' ? (isDark ? 'Light Mode' : 'Dark Mode') : action}
         </span>
       )}
     </button>

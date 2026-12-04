@@ -15,12 +15,12 @@ export const metadata: Metadata = {
     'client side image to pdf maker',
   ],
   alternates: {
-    canonical: 'https://toolioz.com/pdftools/image-to-pdf',
+    canonical: 'https://toolioz.com/en/pdftools/image-to-pdf',
   },
   openGraph: {
     title: 'Image to PDF Converter | Toolioz',
     description: 'Combines JPG, PNG, and WebP images into one PDF in the browser.',
-    url: 'https://toolioz.com/pdftools/image-to-pdf',
+    url: 'https://toolioz.com/en/pdftools/image-to-pdf',
     type: 'website',
     images: ['/tooliozLogo.png'],
   },
@@ -42,7 +42,7 @@ export default function ImageToPdfPage() {
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'All',
     isAccessibleForFree: true,
-    url: 'https://toolioz.com/pdftools/image-to-pdf',
+    url: 'https://toolioz.com/en/pdftools/image-to-pdf',
     provider: {
       '@type': 'Organization',
       name: 'Toolioz',

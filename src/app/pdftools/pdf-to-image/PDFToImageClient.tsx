@@ -1,5 +1,7 @@
 'use client';
 
+
+import { useSiteLocale } from '@/components/layout/SiteLocale';
 import React, { useState } from 'react';
 import { Footer } from '@/components/layout/Footer';
 import { Card } from '@/components/ui/Card';
@@ -51,6 +53,7 @@ const FAQS = [
 ];
 
 export default function PDFToImageClient() {
+  const { text } = useSiteLocale();
   const [file, setFile] = useState<File | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [images, setImages] = useState<RenderedPage[]>([]);
@@ -166,9 +169,9 @@ export default function PDFToImageClient() {
       <div className="min-h-screen bg-[var(--bg-primary)]">
         <header className="border-b border-[var(--border)] bg-red-50/50 px-4 py-5 text-center sm:py-7">
           <div className="container">
-            <h1 className="mb-2 text-2xl font-black tracking-tight sm:text-3xl">PDF to Image Converter</h1>
+            <h1 className="mb-2 text-2xl font-black tracking-tight sm:text-3xl">{text("PDF to Image Converter")}</h1>
             <p className="mx-auto max-w-[700px] text-sm leading-6 text-[var(--text-secondary)] sm:text-base">
-              Each PDF page is rendered as a PNG or JPEG at 1x, 2x, or 3x. The file is not uploaded.
+              {text("Each PDF page is rendered as a PNG or JPEG at 1x, 2x, or 3x. The file is not uploaded.")}
             </p>
           </div>
         </header>
@@ -190,9 +193,9 @@ export default function PDFToImageClient() {
                       <div className="mx-auto mb-8 flex h-[100px] w-[100px] items-center justify-center rounded-full bg-white text-[#ef4444]">
                         <ImageIcon size={32} />
                       </div>
-                      <h3 className="mb-2 text-[1.5rem] font-extrabold">Choose a PDF file</h3>
-                      <p className="mb-10 text-[var(--text-secondary)]">to extract high-quality images</p>
-                      <span className="mt-6 inline-flex rounded-full border border-[rgba(239,68,68,0.2)] bg-[rgba(239,68,68,0.1)] px-4 py-2 text-[0.875rem] font-bold text-[#dc2626]">Max 60MB · Up to 30 pages</span>
+                      <h3 className="mb-2 text-[1.5rem] font-extrabold">{text("Choose a PDF file")}</h3>
+                      <p className="mb-10 text-[var(--text-secondary)]">{text("to extract high-quality images")}</p>
+                      <span className="mt-6 inline-flex rounded-full border border-[rgba(239,68,68,0.2)] bg-[rgba(239,68,68,0.1)] px-4 py-2 text-[0.875rem] font-bold text-[#dc2626]">{text("Max 60MB · Up to 30 pages")}</span>
                     </label>
                   </div>
                 ) : (
@@ -219,19 +222,19 @@ export default function PDFToImageClient() {
                           setErrorMessage(null);
                         }}
                       >
-                        Remove
+                        {text("Remove")}
                       </Button>
                     </div>
 
                     <div className="mt-4 rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] p-6">
                       <div className="mb-6 flex items-center gap-2 text-foreground">
                         <Settings size={18} />
-                        <span className="font-bold">Output Settings</span>
+                        <span className="font-bold">{text("Output Settings")}</span>
                       </div>
 
                       <div className="mb-6">
                         <span className="mb-2 block text-sm font-semibold text-muted-foreground">
-                          Image Format
+                          {text("Image Format")}
                         </span>
                         <div className="flex gap-3">
                           {(['png', 'jpeg'] as const).map((f) => (
@@ -248,7 +251,7 @@ export default function PDFToImageClient() {
                                 setFormat(f);
                               }}
                             >
-                              {f === 'png' ? 'PNG (Lossless)' : 'JPEG (Smaller)'}
+                              {text(f === 'png' ? 'PNG (Lossless)' : 'JPEG (Smaller)')}
                             </button>
                           ))}
                         </div>
@@ -256,7 +259,7 @@ export default function PDFToImageClient() {
 
                       <div>
                         <span className="mb-2 block text-sm font-semibold text-muted-foreground">
-                          Resolution Scale
+                          {text("Resolution Scale")}
                         </span>
                         <div className="flex gap-3">
                           {([1, 2, 3] as const).map((s) => (
@@ -274,23 +277,23 @@ export default function PDFToImageClient() {
                               }}
                             >
                               {s}x{' '}
-                              {s === 1
+                              {text(s === 1
                                 ? '(Fast)'
                                 : s === 2
                                   ? '(Default)'
-                                  : '(HD)'}
+                                  : '(HD)')}
                             </button>
                           ))}
                         </div>
                         <p className="mt-2 text-sm text-muted-foreground">
-                          A higher scale produces a sharper image and a larger file.
+                          {text("A higher scale produces a sharper image and a larger file.")}
                         </p>
                       </div>
                     </div>
 
                     {errorMessage && (
                       <p className="mt-4 font-semibold text-red-600">
-                        {errorMessage}
+                        {text(errorMessage)}
                       </p>
                     )}
 
@@ -300,7 +303,7 @@ export default function PDFToImageClient() {
                         className="!h-14 !rounded-full !bg-[#ef4444] !text-[1rem] !font-extrabold sm:!h-16 sm:!text-[1.125rem] mt-8"
                         onClick={convertToImages}
                       >
-                        Convert to Images
+                        {text("Convert to Images")}
                         <Server size={20} className="ml-2.5" />
                       </Button>
                     )}
@@ -315,7 +318,7 @@ export default function PDFToImageClient() {
                           className="mr-2.5 animate-spin"
                           size={20}
                         />
-                        Converting Pages...
+                        {text("Converting Pages...")}
                       </Button>
                     )}
                   </div>
@@ -325,23 +328,23 @@ export default function PDFToImageClient() {
               <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
                 <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-white p-6 transition-transform duration-300 hover:-translate-y-1">
                   <Server className="mb-6 text-sky-500" size={24} />
-                  <h4 className="mb-3 text-[1.125rem] font-extrabold">Local rendering</h4>
+                  <h4 className="mb-3 text-[1.125rem] font-extrabold">{text("Local rendering")}</h4>
                   <p className="text-[0.9375rem] leading-[1.6] text-[var(--text-secondary)]">
-                    Each page is rendered in the browser. The PDF is not uploaded.
+                    {text("Each page is rendered in the browser. The PDF is not uploaded.")}
                   </p>
                 </div>
                 <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-white p-6 transition-transform duration-300 hover:-translate-y-1">
                   <Zap className="mb-6 text-amber-500" size={24} />
-                  <h4 className="mb-3 text-[1.125rem] font-extrabold">Resolution scale</h4>
+                  <h4 className="mb-3 text-[1.125rem] font-extrabold">{text("Resolution scale")}</h4>
                   <p className="text-[0.9375rem] leading-[1.6] text-[var(--text-secondary)]">
-                    The 1x, 2x, and 3x scales set how many pixels are drawn for each PDF point.
+                    {text("The 1x, 2x, and 3x scales set how many pixels are drawn for each PDF point.")}
                   </p>
                 </div>
                 <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-white p-6 transition-transform duration-300 hover:-translate-y-1">
                   <ShieldCheck className="mb-6 text-emerald-500" size={24} />
-                  <h4 className="mb-3 text-[1.125rem] font-extrabold">No upload</h4>
+                  <h4 className="mb-3 text-[1.125rem] font-extrabold">{text("No upload")}</h4>
                   <p className="text-[0.9375rem] leading-[1.6] text-[var(--text-secondary)]">
-                    The PDF bytes stay in the tab while the pages are converted.
+                    {text("The PDF bytes stay in the tab while the pages are converted.")}
                   </p>
                 </div>
               </div>
@@ -357,12 +360,13 @@ export default function PDFToImageClient() {
                     >
                       <img
                         src={img.dataUrl}
-                        alt={`Page ${img.pageNumber}`}
+                        alt={text('Page {page}').replace('{page}', String(img.pageNumber))}
                         className="w-full rounded border border-border"
                       />
                       <div className="mt-2 flex items-center justify-between text-xs font-semibold">
-                        <span>Page {img.pageNumber}</span>
+                        <span>{text('Page {page}').replace('{page}', String(img.pageNumber))}</span>
                         <button
+                          aria-label={text('Download page {page}').replace('{page}', String(img.pageNumber))}
                           onClick={() =>
                             downloadImage(img.dataUrl, img.pageNumber - 1)
                           }
@@ -383,7 +387,7 @@ export default function PDFToImageClient() {
                     className="mt-8"
                   >
                     <Download size={20} className="mr-2" />
-                    Download All {images.length} Pages
+                    {text('Download All {count} Pages').replace('{count}', String(images.length))}
                   </Button>
                 )}
               </div>
@@ -392,7 +396,7 @@ export default function PDFToImageClient() {
         </section>
 
         <SEOSection
-          title="PDF to Image Converter"
+          title={text("PDF to Image Converter")}
           description="Renders each PDF page as a PNG or JPEG in the browser. The file is not uploaded."
           howToUse={[
             'Upload your PDF document (up to 60MB, 30 pages max).',

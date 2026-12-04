@@ -16,6 +16,9 @@ import {
 } from 'lucide-react';
 import { Footer } from '@/components/layout/Footer';
 import { HomePublisherExplainer } from '@/components/content/PublisherExplainer';
+import { localizedLink } from '@/lib/localized-routes';
+import { localizedPageCopy } from '@/lib/localized-copy';
+import { useSiteLocale } from '@/components/layout/SiteLocale';
 import { PUBLISHER_READY_TOOLS as TOOLS, CATEGORIES, type Tool } from '@/lib/tools';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/Button';
@@ -37,6 +40,7 @@ const HUB_HREF: Record<string, string> = {
   utility: '/tools',
   gaming: '/gaming',
   makers: '/makers',
+  students: '/students',
 };
 
 const QUICK_TAGS = [
@@ -48,6 +52,7 @@ const QUICK_TAGS = [
   { id: 'audiotools', label: 'Audio' },
   { id: 'gaming', label: 'Gaming' },
   { id: 'makers', label: 'Makers' },
+  { id: 'students', label: 'Students' },
   { id: 'biodata', label: 'Biodata' },
   { id: 'utility', label: 'Everyday' },
 ];
@@ -78,8 +83,10 @@ const FAQS = [
 ];
 
 function ToolCard({ tool }: { tool: Tool }) {
+  const { locale } = useSiteLocale();
+  const translation = localizedPageCopy(locale, tool.href);
   return (
-    <Link href={tool.href} prefetch={false} className="group block min-w-0">
+    <Link href={localizedLink(locale, tool.href)} prefetch={false} className="group block min-w-0" lang={locale !== 'en' && !translation ? 'en' : undefined}>
       <Card hoverable className="h-full p-5">
         <div className="flex items-start gap-3.5">
           <div
@@ -91,7 +98,7 @@ function ToolCard({ tool }: { tool: Tool }) {
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
               <h3 className="truncate text-sm font-medium text-[#171717] group-hover:text-[#0072F5] dark:text-[#ededed]">
-                {tool.title}
+                {translation?.title ?? tool.title}
               </h3>
               <ArrowRight
                 size={14}
@@ -100,7 +107,7 @@ function ToolCard({ tool }: { tool: Tool }) {
               />
             </div>
             <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-              {tool.desc}
+              {translation?.description ?? tool.desc}
             </p>
           </div>
         </div>
@@ -110,6 +117,7 @@ function ToolCard({ tool }: { tool: Tool }) {
 }
 
 export default function PortalClient() {
+  const { locale, copy, text } = useSiteLocale();
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -131,13 +139,16 @@ export default function PortalClient() {
     return TOOLS.filter((tool) => {
       const matchesCategory = activeCategory === 'all' || tool.category === activeCategory;
       if (!query) return matchesCategory;
+      const translation = localizedPageCopy(locale, tool.href);
       const matchesQuery =
         tool.title.toLowerCase().includes(query) ||
         tool.desc.toLowerCase().includes(query) ||
+        translation?.title.toLowerCase().includes(query) ||
+        translation?.description.toLowerCase().includes(query) ||
         tool.category.toLowerCase().includes(query);
       return matchesCategory && matchesQuery;
     });
-  }, [search, activeCategory]);
+  }, [search, activeCategory, locale]);
 
   const isFiltering = search.trim().length > 0 || activeCategory !== 'all';
 
@@ -148,24 +159,26 @@ export default function PortalClient() {
           <div className="mb-3 inline-flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f2f2f2] px-3 py-0.5 text-xs font-normal text-[#4d4d4d] dark:bg-[#171717] dark:text-[#a1a1a1]">
               <span className="size-2.5 rounded-full bg-[#0072F5]" />
-              {TOOLS.length} tools, one place to find them
+              {TOOLS.length} {locale === 'en' ? 'tools, one place to find them' : text('Tools')}
             </span>
           </div>
 
           <h1 className="text-[32px] font-semibold leading-none tracking-[-1.28px] text-[#171717] sm:text-5xl sm:tracking-[-2.28px] dark:text-[#ededed]">
-            Calculations, Code & <span className="text-[#0072F5]">Document Utilities</span>
+            {locale === 'en' ? <>Calculations, Code &amp; <span className="text-[#0072F5]">Document Utilities</span></> : copy.pages.home.title}
           </h1>
           <p className="mx-auto mt-4 max-w-3xl text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
-            Toolioz is a directory of finance calculators, developer utilities, PDF tools, and a marriage biodata maker. Each listed tool runs in the browser, and the formula or limit is written on that tool&apos;s page.
+            {locale === 'en' ? "Toolioz is a directory of finance calculators, developer utilities, PDF tools, and a marriage biodata maker. Each listed tool runs in the browser, and the formula or limit is written on that tool's page." : copy.pages.home.description}
           </p>
 
           <div className="mx-auto mt-6 max-w-3xl">
             <div className="relative flex items-center rounded-[12px] bg-white p-2 shadow-[var(--ds-shadow-border)] focus-within:shadow-[0_0_0_2px_#fff,0_0_0_4px_#0072F5] dark:bg-[#111]">
               <Search size={22} className="ml-3 shrink-0 text-zinc-400" />
               <input
+                id="tool-search"
                 ref={searchInputRef}
                 type="search"
-                placeholder={`Search published tools (SIP, JSON, Merge PDF)...`}
+                aria-label={text('Search tools')}
+                placeholder={locale === 'en' ? 'Search published tools (SIP, JSON, Merge PDF)...' : text('Search tools')}
                 className="w-full border-none bg-transparent px-3.5 py-2 text-base font-medium text-zinc-950 outline-none placeholder:text-zinc-400 dark:text-zinc-50"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -174,7 +187,7 @@ export default function PortalClient() {
                 <button
                   onClick={() => setSearch('')}
                   className="mr-2 flex size-6 items-center justify-center rounded-full bg-zinc-100 text-zinc-500 hover:bg-zinc-200 hover:text-zinc-900 dark:bg-zinc-800 dark:text-zinc-400"
-                  aria-label="Clear search"
+                  aria-label={text('Clear search')}
                 >
                   <X size={14} />
                 </button>
@@ -204,7 +217,7 @@ export default function PortalClient() {
                         : 'bg-[#f2f2f2] text-[#4d4d4d] hover:bg-[#ebebeb] hover:text-[#171717] dark:bg-[#171717] dark:text-[#a1a1a1] dark:hover:bg-[#262626] dark:hover:text-[#ededed]'
                     }`}
                   >
-                    <span>{tag.label}</span>
+                    <span>{text(tag.id === 'all' && locale !== 'en' ? 'All tools' : tag.label)}</span>
                     <span
                       className={`rounded-full px-1.5 text-[10px] font-mono ${
                         isActive
@@ -223,7 +236,7 @@ export default function PortalClient() {
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#f2f2f2] px-3.5 py-1 text-xs font-normal text-[#0072F5] hover:bg-[#ebebeb] dark:bg-[#171717] dark:text-[#52aeff]"
               >
                 <FileText size={12} className="text-blue-600" />
-                <span>Resume Builder</span>
+                <span>{text('Resume Builder')}</span>
               </Link>
             </div>
           </div>
@@ -238,14 +251,14 @@ export default function PortalClient() {
               <div className="flex items-center gap-2">
                 <Filter size={16} className="text-blue-600" />
                 <h2 className="text-lg font-semibold text-[#171717] dark:text-[#ededed]">
-                  {search
+                  {locale !== 'en' ? text('Search results') : search
                     ? `Results for "${search}"`
                     : `${activeCategory.toUpperCase()} Utilities`}
                 </h2>
               </div>
               <div className="flex items-center gap-2">
                 <Badge variant="mono" size="sm">
-                  {filteredTools.length} tools
+                  {filteredTools.length} {text('Tools')}
                 </Badge>
                 <button
                   onClick={() => {
@@ -254,7 +267,7 @@ export default function PortalClient() {
                   }}
                   className="text-xs font-normal text-[#0072F5]"
                 >
-                  Reset filters
+                  {text('Reset filters')}
                 </button>
               </div>
             </div>
@@ -262,7 +275,7 @@ export default function PortalClient() {
             {filteredTools.length === 0 ? (
               <div className="rounded-[12px] bg-[#f2f2f2] p-12 text-center shadow-[var(--ds-shadow-border)] dark:bg-[#111]">
                 <p className="text-sm font-medium text-[#171717] dark:text-[#ededed]">
-                  No tools match that search.
+                  {text('No tools match your search.')}
                 </p>
                 <p className="mt-1 text-xs text-zinc-500">
                   Try searching with generic terms like &quot;PDF&quot;, &quot;SIP&quot;, &quot;JSON&quot;, or &quot;Converter&quot;.
@@ -276,7 +289,7 @@ export default function PortalClient() {
                   }}
                   className="mt-4"
                 >
-                  Clear Filters
+                  {text('Reset filters')}
                 </Button>
               </div>
             ) : (
@@ -295,14 +308,14 @@ export default function PortalClient() {
             <div className="mb-6 flex flex-col gap-1 pb-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="text-xs font-medium uppercase tracking-wider text-[#0072F5]">
-                  Specialized Suites
+                  {text("Specialized Suites")}
                 </p>
                 <h2 className="mt-0.5 text-xl font-semibold tracking-[-0.04em] text-[#171717] sm:text-2xl dark:text-[#ededed]">
-                  Explore Specialized Workspaces
+                  {text('Explore Specialized Workspaces')}
                 </h2>
               </div>
               <p className="max-w-md text-xs text-zinc-500 dark:text-zinc-400">
-                High-performance utilities organized by computational domain.
+                {text("High-performance utilities organized by computational domain.")}
               </p>
             </div>
 
@@ -310,7 +323,7 @@ export default function PortalClient() {
               {CATEGORIES.map((cat) => {
                 const count = TOOLS.filter((t) => t.category === cat.id).length;
                 return (
-                  <Link key={cat.id} href={HUB_HREF[cat.id]} className="group block">
+                  <Link key={cat.id} href={localizedLink(locale, HUB_HREF[cat.id])} className="group block">
                     <Card hoverable className="h-full p-5 flex flex-col justify-between">
                       <div>
                         <div className="flex items-start justify-between mb-3">
@@ -321,19 +334,19 @@ export default function PortalClient() {
                             <cat.icon size={22} />
                           </div>
                           <Badge variant="mono" size="sm">
-                            {count} tools
+                            {count} {text('Tools')}
                           </Badge>
                         </div>
                         <h3 className="text-base font-semibold text-[#171717] group-hover:text-[#0072F5] dark:text-[#ededed]">
-                          {cat.title}
+                          {text(cat.title)}
                         </h3>
                         <p className="mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                          {cat.desc}
+                          {localizedPageCopy(locale, HUB_HREF[cat.id])?.description ?? cat.desc}
                         </p>
                       </div>
                       <div className="mt-4 flex items-center gap-1.5 pt-3 text-xs font-medium" style={{ color: cat.color }}>
-                        <span>Open Workspace</span>
-                        <ArrowRight size={13} />
+                        <span>{text('Open Workspace')}</span>
+                        <ArrowRight size={13} className="rtl:rotate-180" />
                       </div>
                     </Card>
                   </Link>
@@ -349,18 +362,18 @@ export default function PortalClient() {
                         <FileText size={18} />
                       </div>
                       <Badge variant="info" size="sm">
-                        Featured
+                        {text("Featured")}
                       </Badge>
                     </div>
                     <h3 className="text-base font-semibold text-[#171717] group-hover:text-[#0072F5] dark:text-[#ededed]">
-                      ATS Resume Builder
+                      {text('ATS Resume Builder')}
                     </h3>
                     <p className="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
                       Build clean, ATS-compliant resumes with real-time vector PDF rendering and local draft autosave.
                     </p>
                   </div>
                   <div className="mt-4 flex items-center gap-1.5 pt-3 text-xs font-medium text-[#0072F5]">
-                    <span>Create Resume</span>
+                    <span>{text("Create Resume")}</span>
                     <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
                   </div>
                 </Card>
@@ -377,10 +390,10 @@ export default function PortalClient() {
             <div className="mb-8 flex flex-col gap-3 pb-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h2 className="text-2xl font-semibold tracking-[-0.04em] text-[#171717] dark:text-[#ededed]">
-                  All Utilities Directory
+                  {text('All Utilities Directory')}
                 </h2>
                 <p className="mt-1 text-xs text-zinc-500 sm:text-sm dark:text-zinc-400">
-                  Fast, secure, browser-native computation suites.
+                  {text("Fast, secure, browser-native computation suites.")}
                 </p>
               </div>
 
@@ -391,7 +404,7 @@ export default function PortalClient() {
                     href={`#cat-${cat.id}`}
                     className="rounded-full bg-[#f2f2f2] px-3 py-1 text-xs font-normal text-[#4d4d4d] hover:bg-[#ebebeb] hover:text-[#171717] dark:bg-[#171717] dark:text-[#a1a1a1] dark:hover:text-[#ededed]"
                   >
-                    {cat.title.replace(' Tools', '').replace(' Utilities', '')}
+                    {locale === 'en' ? cat.title.replace(' Tools', '').replace(' Utilities', '') : text(cat.title)}
                   </a>
                 ))}
               </div>
@@ -405,16 +418,16 @@ export default function PortalClient() {
                   <div className="mb-4 flex items-center justify-between pb-2.5">
                     <div className="flex items-center gap-2.5">
                       <cat.icon size={18} style={{ color: cat.color }} className="shrink-0" />
-                      <h3 className="text-base font-semibold text-[#171717] dark:text-[#ededed]">{cat.title}</h3>
+                      <h3 className="text-base font-semibold text-[#171717] dark:text-[#ededed]">{text(cat.title)}</h3>
                       <Badge variant="mono" size="sm">
                         {catTools.length}
                       </Badge>
                     </div>
                     <Link
-                      href={HUB_HREF[cat.id]}
+                      href={localizedLink(locale, HUB_HREF[cat.id])}
                       className="text-xs font-normal text-[#0072F5]"
                     >
-                      View category →
+                      {text('View category')} <span aria-hidden="true" className="inline-block rtl:rotate-180">→</span>
                     </Link>
                   </div>
                   <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -542,10 +555,10 @@ export default function PortalClient() {
           <div className="mb-8 flex items-center justify-between pb-3">
             <div>
               <p className="text-xs font-medium uppercase tracking-wider text-[#0072F5]">
-                Knowledge Hub
+                {text("Knowledge Hub")}
               </p>
               <h2 className="mt-0.5 text-2xl font-semibold tracking-[-0.04em] text-[#171717] sm:text-3xl dark:text-[#ededed]">
-                Guides & Technical Blueprints
+                {text("Guides & Technical Blueprints")}
               </h2>
             </div>
             <Link href="/blog" className="text-xs font-normal text-[#0072F5]">
@@ -580,10 +593,10 @@ export default function PortalClient() {
         <div className="mx-auto max-w-4xl px-6">
           <div className="mb-8 text-center">
             <h2 className="text-2xl font-semibold tracking-[-0.04em] text-[#171717] sm:text-3xl dark:text-[#ededed]">
-              Frequently Asked Questions
+              {text("Frequently Asked Questions")}
             </h2>
             <p className="mt-1 text-xs text-zinc-500 sm:text-sm dark:text-zinc-400">
-              Answers regarding security, formulas, privacy, and browser utilities.
+              {text("Answers regarding security, formulas, privacy, and browser utilities.")}
             </p>
           </div>
 
@@ -609,19 +622,19 @@ export default function PortalClient() {
         <div className="mx-auto max-w-4xl px-6 text-center">
           <div className="rounded-[12px] bg-white p-8 shadow-[var(--ds-shadow-border)] sm:p-12 dark:bg-[#111]">
             <h2 className="text-2xl font-semibold tracking-[-0.04em] text-[#171717] sm:text-3xl dark:text-[#ededed]">
-              Ready to Calculate, Convert or Build?
+              {text("Ready to Calculate, Convert or Build?")}
             </h2>
             <p className="mx-auto mt-2 max-w-xl text-xs text-zinc-500 sm:text-sm leading-relaxed dark:text-zinc-400">
-              Choose a tool and start solving immediately. No credit card, no sign-in required.
+              {text("Choose a tool and start solving immediately. No credit card, no sign-in required.")}
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <Button asChild variant="brand" size="default">
-                <Link href="/finance/sip-calculator">
+                <Link href={localizedLink(locale, '/finance/sip-calculator')}>
                   SIP Calculator
                 </Link>
               </Button>
               <Button asChild variant="outline" size="default">
-                <Link href="/devtools/json-formatter">
+                <Link href={localizedLink(locale, '/devtools/json-formatter')}>
                   JSON Formatter
                 </Link>
               </Button>
@@ -632,7 +645,7 @@ export default function PortalClient() {
                 className="font-normal text-[#0072F5]"
               >
                 <Link href="/resume-builder">
-                  ATS Resume Builder
+                  {text("ATS Resume Builder")}
                 </Link>
               </Button>
             </div>
@@ -643,7 +656,7 @@ export default function PortalClient() {
       <section aria-labelledby="listed-on-heading" className="bg-[#fafafa] px-6 pb-12 dark:bg-[#0a0a0a]">
         <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-4">
           <h2 id="listed-on-heading" className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
-            Listed on
+            {text("Listed on")}
           </h2>
           <a
             href="https://nukkadly.com"

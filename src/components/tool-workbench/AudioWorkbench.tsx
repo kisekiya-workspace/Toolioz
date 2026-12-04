@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, AudioLines, Download, LockKeyhole, X } from 'lucide
 import type { AudioTool } from '@/lib/audio-tool-catalog';
 import type { AudioFormat, AudioResult } from '@/lib/audio-processing';
 import { fieldClass, primaryButtonClass, secondaryButtonClass, ToolWorkbench } from './ToolWorkbench';
+import { useSiteLocale } from '@/components/layout/SiteLocale';
 
 const INPUT_LIMIT = 80 * 1024 * 1024;
 const TRACK_LIMIT = 12;
@@ -35,6 +36,7 @@ function durationLabel(seconds: number) {
 }
 
 export default function AudioWorkbench({ tool }: { tool: AudioTool }) {
+  const { text } = useSiteLocale();
   const mode = tool.mode;
   const trim = mode === 'trim-audio';
   const join = mode === 'join-audio';
@@ -153,6 +155,10 @@ export default function AudioWorkbench({ tool }: { tool: AudioTool }) {
   const busy = !!stage;
   const originalSize = files.reduce((size, file) => size + file.size, 0);
   const bitrateChoices = format === 'ogg' ? [64, 96, 128, 192, 256] : [64, 96, 128, 192, 256, 320];
+  const decodeError = /^Could not decode “([\s\S]*)”\. Try a playable MP3 or WAV file\.$/.exec(error);
+  const errorMessage = decodeError
+    ? text('Could not decode “{file}”. Try a playable MP3 or WAV file.').replace('{file}', () => decodeError[1])
+    : text(error);
 
   return (
     <ToolWorkbench tool={tool}>
@@ -166,32 +172,32 @@ export default function AudioWorkbench({ tool }: { tool: AudioTool }) {
           }} />
         <label htmlFor="audio-file-input" className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-teal-200 bg-white px-3 py-2 text-sm font-semibold peer-focus-visible:ring-2 peer-focus-visible:ring-teal-600 peer-disabled:cursor-not-allowed peer-disabled:opacity-60 dark:border-teal-800 dark:bg-zinc-900">
           <AudioLines size={20} className="text-teal-700 dark:text-teal-400" aria-hidden="true" />
-          {join ? 'Add audio files' : files.length ? 'Change audio file' : 'Choose an audio file'}
+          {text(join ? 'Add audio files' : files.length ? 'Change audio file' : 'Choose an audio file')}
         </label>
         <p className="mt-3 flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400">
-          <LockKeyhole size={13} aria-hidden="true" /> Processed on this device · {join ? 'Up to 12 files, 80 MiB total' : 'Up to 80 MiB'}
+          <LockKeyhole size={13} aria-hidden="true" /> {text('Processed on this device')} · {text(join ? 'Up to 12 files, 80 MiB total' : 'Up to 80 MiB')}
         </p>
       </div>
 
-      {join && files.length > 0 && <ol aria-label="Audio playback order" className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+      {join && files.length > 0 && <ol aria-label={text('Audio playback order')} className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
         {files.map((file, index) => (
           <li key={index} className="flex flex-wrap items-center gap-2 p-3">
             <span className="min-w-0 flex-1 break-all text-sm"><span className="mr-2 font-mono text-zinc-500">{index + 1}.</span>{file.name}</span>
             <span className="text-xs text-zinc-500 dark:text-zinc-400">{fileSize(file.size)}</span>
-            <button type="button" aria-label={`Move ${file.name} up`} disabled={busy || index === 0} onClick={() => moveFile(index, -1)} className={secondaryButtonClass}><ArrowUp size={15} /></button>
-            <button type="button" aria-label={`Move ${file.name} down`} disabled={busy || index === files.length - 1} onClick={() => moveFile(index, 1)} className={secondaryButtonClass}><ArrowDown size={15} /></button>
-            <button type="button" aria-label={`Remove ${file.name}`} disabled={busy} onClick={() => { setFiles(files.filter((_, item) => item !== index)); clearOutput(); }} className={secondaryButtonClass}><X size={15} /></button>
+            <button type="button" aria-label={text('Move {file} up').replace('{file}', () => file.name)} disabled={busy || index === 0} onClick={() => moveFile(index, -1)} className={secondaryButtonClass}><ArrowUp size={15} /></button>
+            <button type="button" aria-label={text('Move {file} down').replace('{file}', () => file.name)} disabled={busy || index === files.length - 1} onClick={() => moveFile(index, 1)} className={secondaryButtonClass}><ArrowDown size={15} /></button>
+            <button type="button" aria-label={text('Remove {file}').replace('{file}', () => file.name)} disabled={busy} onClick={() => { setFiles(files.filter((_, item) => item !== index)); clearOutput(); }} className={secondaryButtonClass}><X size={15} /></button>
           </li>
         ))}
       </ol>}
 
       {originalUrl && <div className="space-y-2">
         <p className="break-all text-sm font-medium">{files[0].name} <span className="ml-1 font-normal text-zinc-500 dark:text-zinc-400">{fileSize(originalSize)}</span></p>
-        <audio aria-label="Original audio preview" controls preload="metadata" src={originalUrl} className="w-full" />
+        <audio aria-label={text('Original audio preview')} controls preload="metadata" src={originalUrl} className="w-full" />
       </div>}
 
       {trim && wave && <div className="space-y-3">
-        <div aria-hidden="true" className="flex h-20 items-center gap-px overflow-hidden rounded-xl bg-zinc-950 px-3">
+        <div dir="ltr" aria-hidden="true" className="flex h-20 items-center gap-px overflow-hidden rounded-xl bg-zinc-950 px-3">
           {wave.peaks.map((peak, index) => {
             const position = (index + 0.5) * wave.duration / wave.peaks.length;
             const active = position >= Number(start) && position <= (end === '' ? wave.duration : Number(end));
@@ -199,18 +205,18 @@ export default function AudioWorkbench({ tool }: { tool: AudioTool }) {
           })}
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <label className="space-y-1 text-sm font-medium">Start (seconds)
+          <label className="space-y-1 text-sm font-medium">{text('Start (seconds)')}
             <input className={fieldClass} type="number" min={0} max={wave.duration} step="any" disabled={busy} value={start} onChange={(event) => { setStart(event.target.value); clearOutput(); }} />
           </label>
-          <label className="space-y-1 text-sm font-medium">End (seconds)
+          <label className="space-y-1 text-sm font-medium">{text('End (seconds)')}
             <input className={fieldClass} type="number" min={0} max={wave.duration} step="any" disabled={busy} value={end} placeholder={wave.duration.toFixed(3)} onChange={(event) => { setEnd(event.target.value); clearOutput(); }} />
           </label>
         </div>
-        <p className="text-xs text-zinc-600 dark:text-zinc-400">Duration {durationLabel(wave.duration)}. Leave the end blank to keep the rest of the track.</p>
+        <p className="text-xs text-zinc-600 dark:text-zinc-400">{text('Duration {time}. Leave the end blank to keep the rest of the track.').replace('{time}', durationLabel(wave.duration))}</p>
       </div>}
 
       <div className="grid gap-3 sm:grid-cols-2">
-        {!compress && <label className="space-y-1 text-sm font-medium">Output format
+        {!compress && <label className="space-y-1 text-sm font-medium">{text('Output format')}
           <select className={fieldClass} disabled={busy} value={format} onChange={(event) => {
             const next = event.target.value as AudioFormat;
             setFormat(next);
@@ -220,45 +226,45 @@ export default function AudioWorkbench({ tool }: { tool: AudioTool }) {
             {(convert ? ['mp3', 'wav', 'm4a', 'aac', 'ogg'] as const : ['wav', 'mp3'] as const).map((choice) => <option key={choice} value={choice}>{FORMAT_NAMES[choice]}</option>)}
           </select>
         </label>}
-        {format !== 'wav' && <label className="space-y-1 text-sm font-medium">Bitrate
+        {format !== 'wav' && <label className="space-y-1 text-sm font-medium">{text('Bitrate')}
           <select className={fieldClass} disabled={busy} value={bitrate} onChange={(event) => { setBitrate(Number(event.target.value)); clearOutput(); }}>
-            {bitrateChoices.map((value) => <option key={value} value={value}>{value} kbps{value === 192 ? ' · higher quality' : value === 128 ? ' · smaller file' : ''}</option>)}
+            {bitrateChoices.map((value) => <option key={value} value={value}>{value} kbps{value === 192 ? ` · ${text('higher quality')}` : value === 128 ? ` · ${text('smaller file')}` : ''}</option>)}
           </select>
         </label>}
-        {normalize && <label className="space-y-1 text-sm font-medium">Target peak level
+        {normalize && <label className="space-y-1 text-sm font-medium">{text('Target peak level')}
           <select className={fieldClass} disabled={busy} value={target} onChange={(event) => { setTarget(Number(event.target.value)); clearOutput(); }}>
             {[-1, -2, -3, -6].map((value) => <option value={value} key={value}>{value} dBFS</option>)}
           </select>
         </label>}
       </div>
-      {join && <p className="text-xs text-zinc-600 dark:text-zinc-400">Clips play in list order. The output is stereo at 48 kHz. Mono clips play on both channels.</p>}
-      {normalize && <p className="text-xs text-zinc-600 dark:text-zinc-400">This adjusts sample peaks. Quiet and loud parts keep their relative levels.</p>}
+      {join && <p className="text-xs text-zinc-600 dark:text-zinc-400">{text('Clips play in list order. The output is stereo at 48 kHz. Mono clips play on both channels.')}</p>}
+      {normalize && <p className="text-xs text-zinc-600 dark:text-zinc-400">{text('This adjusts sample peaks. Quiet and loud parts keep their relative levels.')}</p>}
 
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" className={primaryButtonClass} disabled={busy || files.length < (join ? 2 : 1) || (trim && !wave)} onClick={exportAudio}>
-          {stage === 'inspect' ? 'Reading audio…' : busy ? 'Exporting…' : ACTIONS[mode]}
+          {text(stage === 'inspect' ? 'Reading audio…' : busy ? 'Exporting…' : ACTIONS[mode])}
         </button>
         {busy && <>
-          <progress aria-label="Audio processing progress" max={1} value={progress || undefined} className="w-28 accent-teal-600" />
-          <button type="button" className={secondaryButtonClass} onClick={cancel}>Cancel</button>
+          <progress aria-label={text('Audio processing progress')} max={1} value={progress || undefined} className="w-28 accent-teal-600" />
+          <button type="button" className={secondaryButtonClass} onClick={cancel}>{text('Cancel')}</button>
         </>}
       </div>
 
-      {error && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{errorMessage}</p>}
       {result && <div className="space-y-3 rounded-2xl border border-teal-200 p-4 dark:border-teal-900 sm:p-5">
         <p role="status" className="font-semibold">
-          {result.unchanged ? 'No smaller MP3 found. Your original is ready to download.'
-            : compress ? `Saved ${((1 - result.blob.size / originalSize) * 100).toFixed(1)}%` : 'Audio ready'}
+          {result.unchanged ? text('No smaller MP3 found. Your original is ready to download.')
+            : compress ? text('Saved {percent}%').replace('{percent}', ((1 - result.blob.size / originalSize) * 100).toFixed(1)) : text('Audio ready')}
         </p>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
           {compress ? `${fileSize(originalSize)} → ${fileSize(result.blob.size)}` : `${fileSize(result.blob.size)} · ${durationLabel(result.duration)}`}
-          {result.gainDb !== undefined && ` · ${result.gainDb >= 0 ? '+' : ''}${result.gainDb.toFixed(1)} dB gain`}
+          {result.gainDb !== undefined && ` · ${text('{gain} dB gain').replace('{gain}', `${result.gainDb >= 0 ? '+' : ''}${result.gainDb.toFixed(1)}`)}`}
         </p>
         {previewError
-          ? <p className="text-xs text-zinc-600 dark:text-zinc-400">This browser could not play the preview. The file is available to download.</p>
-          : <audio aria-label="Result audio preview" controls preload="metadata" src={result.url} onError={() => setPreviewError(true)} className="w-full" />}
+          ? <p className="text-xs text-zinc-600 dark:text-zinc-400">{text('This browser could not play the preview. The file is available to download.')}</p>
+          : <audio aria-label={text('Result audio preview')} controls preload="metadata" src={result.url} onError={() => setPreviewError(true)} className="w-full" />}
         <a href={result.url} download={result.name} className={secondaryButtonClass}>
-          <Download size={16} aria-hidden="true" /> {result.unchanged ? 'Download original audio' : 'Download audio'}
+          <Download size={16} aria-hidden="true" /> {text(result.unchanged ? 'Download original audio' : 'Download audio')}
         </a>
       </div>}
     </ToolWorkbench>

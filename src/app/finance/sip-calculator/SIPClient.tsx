@@ -12,6 +12,8 @@ import { RelatedTools } from '@/components/ui/RelatedTools';
 import { FinancialDisclaimer } from '@/components/ui/FinancialDisclaimer';
 import { DirectAnswerBlock } from '@/components/ui/DirectAnswerBlock';
 import { BreadcrumbJsonLd } from '@/components/ui/BreadcrumbJsonLd';
+import { useSiteLocale } from '@/components/layout/SiteLocale';
+import { localizedLink, locales } from '@/lib/localized-routes';
 import { calculatorPageStyles as styles } from '@/app/finance/compound-interest/page.styles';
 
 import { FAQSchema } from '@/components/ui/FAQSchema';
@@ -39,6 +41,7 @@ const SIP_FAQS = [
 ];
 
 export default function SIPClient() {
+  const { locale, copy, text } = useSiteLocale();
   const [monthlyInvestment, setMonthlyInvestment] = useState<number>(5000);
   const [rate, setRate] = useState<number>(12);
   const [years, setYears] = useState<number>(10);
@@ -85,7 +88,7 @@ export default function SIPClient() {
   }, [monthlyInvestment, rate, years, stepUpPercent]);
 
   const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(val);
+    return new Intl.NumberFormat(locale === 'en' ? 'en-IN' : locales[locale].lang, { style: 'currency', currency: 'INR' }).format(val);
   };
 
   // Calculate total invested considering step-up
@@ -121,18 +124,18 @@ export default function SIPClient() {
     <>
       <BreadcrumbJsonLd
         items={[
-          { name: 'Home', url: '/' },
-          { name: 'Finance Tools', url: '/finance' },
-          { name: 'SIP Calculator', url: '/finance/sip-calculator' },
+          { name: text('Home'), url: localizedLink(locale, '/') },
+          { name: text('Finance Tools'), url: localizedLink(locale, '/finance') },
+          { name: copy.pages.sip.title, url: localizedLink(locale, '/finance/sip-calculator') },
         ]}
       />
       <div className="min-h-screen bg-[var(--bg-primary)]">
         <header className={styles.header}>
           <div className="container">
-            <h1 className={styles.title}>SIP Return Calculator 2026</h1>
-            <p className={styles.subtitle}>A systematic investment plan adds a fixed amount on a schedule and compounds each contribution. This calculator projects future value, amount invested, and estimated gain, including an optional annual step-up.</p>
-            <div className="mx-auto mt-6 max-w-[700px] rounded-lg border border-[#fbbf24] bg-[#fffbeb] px-4 py-3 text-left text-[0.8rem] leading-[1.6] text-[#92400e]">
-              <strong>⚠️ Disclaimer:</strong> Returns shown are <strong>hypothetical projections</strong> based on assumed rates of return. Mutual fund investments are subject to market risks. Past performance does not guarantee future results. This tool is for <strong>assumption &amp; planning purposes only</strong>.
+            <h1 className={styles.title}>{locale === 'en' ? 'SIP Return Calculator 2026' : copy.pages.sip.title}</h1>
+            <p className={styles.subtitle}>{locale === 'en' ? 'A systematic investment plan adds a fixed amount on a schedule and compounds each contribution. This calculator projects future value, amount invested, and estimated gain, including an optional annual step-up.' : copy.pages.sip.description}</p>
+            <div className="mx-auto mt-6 max-w-[700px] rounded-lg border border-[#fbbf24] bg-[#fffbeb] px-4 py-3 text-start text-[0.8rem] leading-[1.6] text-[#92400e]">
+              {locale === 'en' ? <><strong>⚠️ Disclaimer:</strong> Returns shown are <strong>hypothetical projections</strong> based on assumed rates of return. Mutual fund investments are subject to market risks. Past performance does not guarantee future results. This tool is for <strong>assumption &amp; planning purposes only</strong>.</> : copy.pages.sip.help}
             </div>
           </div>
         </header>
@@ -142,50 +145,54 @@ export default function SIPClient() {
             <Card className={styles.inputCard}>
               <div className={styles.inputGroup}>
                 <Input 
-                  label="Monthly Investment" 
-                  type="number" 
-                  value={monthlyInvestment} 
+                  label={locale === 'en' ? 'Monthly Investment' : copy.sip.monthly}
+                  type="number"
+                  dir="ltr"
+                  value={monthlyInvestment}
                   onChange={(e) => setMonthlyInvestment(Number(e.target.value))}
                   prefix="₹"
                 />
                 <Input 
-                  label="Expected Annual Return (%)" 
-                  type="number" 
-                  value={rate} 
+                  label={locale === 'en' ? 'Expected Annual Return (%)' : copy.sip.rate}
+                  type="number"
+                  dir="ltr"
+                  value={rate}
                   onChange={(e) => setRate(Number(e.target.value))}
                   suffix="%"
                 />
                 <Input 
-                  label="Time Period (Years)" 
-                  type="number" 
-                  value={years} 
+                  label={locale === 'en' ? 'Time Period (Years)' : copy.sip.years}
+                  type="number"
+                  dir="ltr"
+                  value={years}
                   onChange={(e) => setYears(Number(e.target.value))}
-                  suffix="years"
+                  suffix={text('years')}
                 />
                 <Input 
-                  label="Annual Step-Up (Optional)" 
-                  type="number" 
-                  value={stepUpPercent} 
+                  label={locale === 'en' ? 'Annual Step-Up (Optional)' : copy.sip.step}
+                  type="number"
+                  dir="ltr"
+                  value={stepUpPercent}
                   onChange={(e) => setStepUpPercent(Number(e.target.value))}
                   suffix="%"
                 />
                 <p className="mt-1 text-[0.75rem] text-[var(--text-tertiary)]">
-                  Step-up raises the monthly amount by this percent each year. Zero keeps a regular SIP.
+                  {text("Step-up raises the monthly amount by this percent each year. Zero keeps a regular SIP.")}
                 </p>
               </div>
             </Card>
 
             <div className={styles.resultCol}>
               <Card className="rounded-2xl border border-blue-500/30 bg-blue-600 dark:bg-[#1f2430] dark:border-[#333a4d] p-6 text-center text-white sm:p-8 relative">
-                <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-blue-100 dark:text-blue-400">Estimated Maturity Value</h2>
-                <div className={styles.resultValue}>{formatCurrency(result)}</div>
+                <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-blue-100 dark:text-blue-400">{locale === 'en' ? 'Estimated Maturity Value' : copy.sip.value}</h2>
+                <div className={styles.resultValue}><bdi>{formatCurrency(result)}</bdi></div>
                 <div className={styles.stats}>
                   <div className={styles.statItem}>
-                    <span className={styles.statLabel}>Total Invested</span>
+                    <span className={styles.statLabel}>{locale === 'en' ? 'Total Invested' : copy.sip.invested}</span>
                     <span className={styles.statVal}>{formatCurrency(totalInvested)}</span>
                   </div>
                   <div className={styles.statItem}>
-                    <span className={styles.statLabel}>Est. Returns</span>
+                    <span className={styles.statLabel}>{locale === 'en' ? 'Est. Returns' : copy.sip.gain}</span>
                     <span className={styles.statVal}>{formatCurrency(wealthGained)}</span>
                   </div>
                 </div>
@@ -195,7 +202,7 @@ export default function SIPClient() {
                   onClick={() => window.print()}
                 >
                   <Printer className="mr-2 size-4" />
-                  Print this calculation
+                  {text('Print this calculation')}
                 </Button>
               </Card>
 
@@ -212,15 +219,15 @@ export default function SIPClient() {
           {years > 0 && (
             <div className="mx-auto mt-12 max-w-[900px]">
               <Card className="!p-6">
-                <h3 className="mb-4 text-[1.1rem] font-bold text-[var(--text-primary)]">Year-by-Year Growth</h3>
+                <h3 className="mb-4 text-[1.1rem] font-bold text-[var(--text-primary)]">{locale === 'en' ? 'Year-by-Year Growth' : copy.sip.annual}</h3>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-[0.875rem]">
+                  <table className="w-full text-start text-[0.875rem]">
                     <thead>
                       <tr className="border-b border-[var(--border)]">
-                        <th className="pb-3 pr-4 font-semibold text-[var(--text-secondary)]">Year</th>
-                        <th className="pb-3 pr-4 font-semibold text-[var(--text-secondary)]">Total Invested</th>
-                        <th className="pb-3 pr-4 font-semibold text-[var(--text-secondary)]">Est. Value</th>
-                        <th className="pb-3 font-semibold text-[var(--text-secondary)]">Gains</th>
+                        <th className="pb-3 pr-4 font-semibold text-[var(--text-secondary)]">{text("Year")}</th>
+                        <th className="pb-3 pe-4 font-semibold text-[var(--text-secondary)]">{copy.sip.invested}</th>
+                        <th className="pb-3 pe-4 font-semibold text-[var(--text-secondary)]">{locale === 'en' ? 'Est. Value' : copy.sip.value}</th>
+                        <th className="pb-3 font-semibold text-[var(--text-secondary)]">{text("Gains")}</th>
                       </tr>
                     </thead>
                     <tbody>

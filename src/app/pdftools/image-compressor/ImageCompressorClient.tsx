@@ -1,5 +1,7 @@
 'use client';
 
+
+import { useSiteLocale } from '@/components/layout/SiteLocale';
 import React, { useState, useEffect } from 'react';
 import { Footer } from '@/components/layout/Footer';
 import { Card } from '@/components/ui/Card';
@@ -33,6 +35,7 @@ const FAQS = [
 ];
 
 export default function ImageCompressorClient() {
+  const { text } = useSiteLocale();
   const [file, setFile] = useState<File | null>(null);
   const [originalUrl, setOriginalUrl] = useState<string>('');
   const [compressedUrl, setCompressedUrl] = useState<string>('');
@@ -191,8 +194,8 @@ export default function ImageCompressorClient() {
       <div className="min-h-screen bg-[var(--bg-primary)]">
         <header className="border-b border-[var(--border)] bg-red-50/50 px-4 py-5 text-center sm:py-7">
           <div className="container">
-            <h1 className="mb-2 text-2xl font-black tracking-tight sm:text-3xl">Image Compressor</h1>
-            <p className="mx-auto max-w-[700px] text-sm leading-6 text-[var(--text-secondary)] sm:text-base">A JPEG, PNG, or WebP is reduced by a quality setting or a target file size. The image is not uploaded.</p>
+            <h1 className="mb-2 text-2xl font-black tracking-tight sm:text-3xl">{text("Image Compressor")}</h1>
+            <p className="mx-auto max-w-[700px] text-sm leading-6 text-[var(--text-secondary)] sm:text-base">{text("A JPEG, PNG, or WebP is reduced by a quality setting or a target file size. The image is not uploaded.")}</p>
           </div>
         </header>
 
@@ -207,8 +210,8 @@ export default function ImageCompressorClient() {
                       <div className="mx-auto mb-8 flex h-[100px] w-[100px] items-center justify-center rounded-full bg-white text-[#ef4444]">
                         <Upload size={32} />
                       </div>
-                      <h3 className="mb-2 text-[1.5rem] font-extrabold">Select Image</h3>
-                      <p className="mb-10 text-[var(--text-secondary)]">to optimize quality and size</p>
+                      <h3 className="mb-2 text-[1.5rem] font-extrabold">{text("Select Image")}</h3>
+                      <p className="mb-10 text-[var(--text-secondary)]">{text("to optimize quality and size")}</p>
                     </label>
                   </div>
                 ) : (
@@ -226,19 +229,19 @@ export default function ImageCompressorClient() {
                         setCompressedUrl('');
                         setCompressedSize(0);
                         setNotice('');
-                      }}>Change</Button>
+                      }}>{text("Change")}</Button>
                     </div>
 
                     <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] p-6">
                       <div className="mb-6 flex items-center gap-2 text-foreground">
                         <Settings size={18} />
-                        <span className="font-bold">Compression Settings</span>
+                        <span className="font-bold">{text("Compression Settings")}</span>
                       </div>
 
                       <div className="flex flex-col gap-6">
                         <div>
                           <div className="mb-2 flex justify-between text-sm">
-                            <span className="font-semibold">Visual Quality</span>
+                            <span className="font-semibold">{text("Visual Quality")}</span>
                             <span className="font-bold text-primary">{Math.round(quality * 100)}%</span>
                           </div>
                           <input 
@@ -254,16 +257,16 @@ export default function ImageCompressorClient() {
                         </div>
 
                         <div>
-                          <span className="mb-2 block text-sm font-semibold">Target Size (KB) - Optional</span>
+                          <span className="mb-2 block text-sm font-semibold">{text("Target Size (KB) - Optional")}</span>
                           <input 
                             type="number" 
-                            placeholder="e.g. 100" 
+                            placeholder={text("e.g. 100")}
                             value={targetSize}
                             onChange={(e) => setTargetSize(e.target.value)}
                             className="w-full rounded-[10px] border border-border bg-background px-3 py-3 text-foreground"
                           />
                           <p className="mt-1.5 text-xs text-muted-foreground">
-                            A target size adjusts quality and image dimensions. Some targets may be too small.
+                            {text("A target size adjusts quality and image dimensions. Some targets may be too small.")}
                           </p>
                         </div>
                       </div>
@@ -275,7 +278,7 @@ export default function ImageCompressorClient() {
                       onClick={compressImage} 
                       disabled={isProcessing}
                     >
-                      {isProcessing ? <Loader2 className="mr-2 animate-spin" /> : 'Compress Image Now'}
+                      {isProcessing ? <Loader2 className="mr-2 animate-spin" /> : text('Compress Image Now')}
                     </Button>
                     {notice && <p role="status" className="mt-3 text-sm text-muted-foreground">{notice}</p>}
                   </div>
@@ -288,29 +291,29 @@ export default function ImageCompressorClient() {
                 <Card className="flex h-full flex-col p-6">
                   <div className="grid gap-6 sm:grid-cols-2">
                     <div className="text-center">
-                      <p className="mb-2 text-xs font-bold text-muted-foreground">ORIGINAL</p>
+                      <p className="mb-2 text-xs font-bold text-muted-foreground">{text("ORIGINAL")}</p>
                       <div className="flex h-60 items-center justify-center overflow-hidden rounded-xl border border-border bg-secondary">
-                        <img src={originalUrl} alt="Original" className="max-h-full max-w-full object-contain" />
+                        <img src={originalUrl} alt={text("Original")} className="max-h-full max-w-full object-contain" />
                       </div>
                       <p className="mt-2 font-extrabold">{formatSize(file.size)}</p>
                     </div>
 
                     <div className="text-center">
-                      <p className="mb-2 text-xs font-bold text-primary">OPTIMIZED</p>
+                      <p className="mb-2 text-xs font-bold text-primary">{text("OPTIMIZED")}</p>
                       <div className="relative flex h-60 items-center justify-center overflow-hidden rounded-xl border border-primary bg-secondary">
                         {compressedUrl ? (
-                          <img src={compressedUrl} alt="Compressed" className="max-h-full max-w-full object-contain" />
+                          <img src={compressedUrl} alt={text("Compressed")} className="max-h-full max-w-full object-contain" />
                         ) : (
                           <div className="opacity-30"><ImageIcon size={48} /></div>
                         )}
                         {compressedSize > 0 && (
                           <div className="absolute bottom-2 right-2 rounded-full bg-emerald-600 px-2 py-1 text-[0.7rem] font-bold text-white">
-                            SAVED {Math.round((1 - compressedSize / file.size) * 100)}%
+                            {text("SAVED")}{' '}{Math.round((1 - compressedSize / file.size) * 100)}%
                           </div>
                         )}
                         {appliedScale < 1 && (
                           <div className="absolute left-2 top-2 rounded-full bg-primary px-2 py-1 text-[0.65rem] font-bold text-primary-foreground">
-                            SCALED {Math.round(appliedScale * 100)}%
+                            {text("SCALED")}{' '}{Math.round(appliedScale * 100)}%
                           </div>
                         )}
                       </div>
@@ -322,12 +325,12 @@ export default function ImageCompressorClient() {
                     <div className="mt-8">
                       <Button fullWidth variant="primary" size="lg" onClick={downloadImage}>
                         <Download size={20} className="mr-2" />
-                        Download Optimized Image
+                        {text("Download Optimized Image")}
                       </Button>
                       
                       {dimensions && (
                         <div className="mt-6 flex justify-between rounded-xl bg-blue-500/5 p-4 text-sm">
-                          <span className="text-muted-foreground">Dimensions</span>
+                          <span className="text-muted-foreground">{text("Dimensions")}</span>
                           <span className="font-bold">{dimensions.width} x {dimensions.height} px</span>
                         </div>
                       )}
@@ -342,22 +345,22 @@ export default function ImageCompressorClient() {
             <div className="flex items-start gap-4 rounded-[var(--radius-lg)] border border-[var(--border)] bg-white p-6 transition-transform duration-300 hover:-translate-y-1">
               <ShieldCheck size={24} className="mt-1 shrink-0 text-emerald-500" />
               <div>
-                <h4 className="mb-2 text-[1.125rem] font-extrabold">Local compression</h4>
-                <p className="text-[0.9375rem] leading-[1.6] text-[var(--text-secondary)]">Compression runs in the browser. The image is not uploaded.</p>
+                <h4 className="mb-2 text-[1.125rem] font-extrabold">{text("Local compression")}</h4>
+                <p className="text-[0.9375rem] leading-[1.6] text-[var(--text-secondary)]">{text("Compression runs in the browser. The image is not uploaded.")}</p>
               </div>
             </div>
             <div className="flex items-start gap-4 rounded-[var(--radius-lg)] border border-[var(--border)] bg-white p-6 transition-transform duration-300 hover:-translate-y-1">
               <Zap size={24} className="mt-1 shrink-0 text-amber-500" />
               <div>
-                <h4 className="mb-2 text-[1.125rem] font-extrabold">Quality or target size</h4>
-                <p className="text-[0.9375rem] leading-[1.6] text-[var(--text-secondary)]">The result follows the quality slider, or a target file size when one is entered.</p>
+                <h4 className="mb-2 text-[1.125rem] font-extrabold">{text("Quality or target size")}</h4>
+                <p className="text-[0.9375rem] leading-[1.6] text-[var(--text-secondary)]">{text("The result follows the quality slider, or a target file size when one is entered.")}</p>
               </div>
             </div>
             <div className="flex items-start gap-4 rounded-[var(--radius-lg)] border border-[var(--border)] bg-white p-6 transition-transform duration-300 hover:-translate-y-1">
               <Info size={24} className="mt-1 shrink-0 text-blue-500" />
               <div>
                 <h4 className="mb-2 text-[1.125rem] font-extrabold">JPEG, PNG, and WebP</h4>
-                <p className="text-[0.9375rem] leading-[1.6] text-[var(--text-secondary)]">JPEG, PNG, and WebP can be read. The downloaded file is a JPEG.</p>
+                <p className="text-[0.9375rem] leading-[1.6] text-[var(--text-secondary)]">{text("JPEG, PNG, and WebP can be read. The downloaded file is a JPEG.")}</p>
               </div>
             </div>
           </div>

@@ -1,5 +1,7 @@
 'use client';
 
+
+import { useSiteLocale } from '@/components/layout/SiteLocale';
 import React, { useEffect, useRef, useState } from 'react';
 import { Footer } from '@/components/layout/Footer';
 import { Card } from '@/components/ui/Card';
@@ -36,6 +38,7 @@ const FAQS = [
 ];
 
 export default function SplitPdfClient() {
+  const { text } = useSiteLocale();
   const [file, setFile] = useState<File | null>(null);
   const [totalPages, setTotalPages] = useState<number | null>(null);
   const [pageRange, setPageRange] = useState<string>('');
@@ -145,13 +148,13 @@ export default function SplitPdfClient() {
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <header className="mb-5 text-center">
           <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-cyan-200 bg-cyan-100 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-cyan-800">
-            <ShieldCheck className="w-3.5 h-3.5" /> Extraction stays in this tab
+            <ShieldCheck className="w-3.5 h-3.5" />{' '}{text("Extraction stays in this tab")}
           </div>
           <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            Split PDF & Extract Pages
+            {text("Split PDF & Extract Pages")}
           </h1>
           <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
-            Selected pages or a page range are copied into a new PDF. The document is not uploaded.
+            {text("Selected pages or a page range are copied into a new PDF. The document is not uploaded.")}
           </p>
         </header>
 
@@ -173,8 +176,8 @@ export default function SplitPdfClient() {
               <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-200 bg-cyan-100 text-cyan-700">
                 <FileUp className="w-7 h-7" />
               </div>
-              <p className="mb-1 text-lg font-bold text-slate-900">{isProcessing ? 'Reading PDF…' : 'Click to select PDF document'}</p>
-              <p className="text-xs text-slate-400">Select any PDF file up to 200MB</p>
+              <p className="mb-1 text-lg font-bold text-slate-900">{text(isProcessing ? 'Reading PDF…' : 'Click to select PDF document')}</p>
+              <p className="text-xs text-slate-400">{text("Select any PDF file up to 200MB")}</p>
             </div>
           ) : (
             <div className="space-y-6">
@@ -186,7 +189,7 @@ export default function SplitPdfClient() {
                   <div>
                     <p className="text-sm font-bold text-slate-900">{file.name}</p>
                     <p className="text-xs text-slate-400">
-                      {formatFileSize(file.size)} • {totalPages} {totalPages === 1 ? 'Page' : 'Pages'}
+                      {formatFileSize(file.size)} • {totalPages} {text(totalPages === 1 ? 'Page' : 'Pages')}
                     </p>
                   </div>
                 </div>
@@ -201,15 +204,16 @@ export default function SplitPdfClient() {
                   variant="outline"
                   className="border-cyan-200 text-xs text-slate-500 hover:bg-cyan-100 hover:text-cyan-800"
                 >
-                  Change File
+                  {text("Change File")}
                 </Button>
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-bold text-slate-700">
-                  Pages to Extract (Total: {totalPages} Pages)
+                <label htmlFor="pages-to-extract" className="mb-2 block text-sm font-bold text-slate-700">
+                  {text('Pages to Extract (Total: {count})').replace('{count}', String(totalPages))}
                 </label>
                 <Input
+                  id="pages-to-extract"
                   value={pageRange}
                   disabled={isProcessing}
                   onChange={(e) => {
@@ -217,11 +221,11 @@ export default function SplitPdfClient() {
                     setSplitPdfBlobUrl(null);
                     setErrorMessage(null);
                   }}
-                  placeholder="e.g. 1-3, 5, 8-10"
+                  placeholder={text("e.g. 1-3, 5, 8-10")}
                   className="border-cyan-200 bg-white font-mono text-slate-900"
                 />
                 <p className="text-xs text-slate-400 mt-2">
-                  Format: Individual pages separated by commas or ranges with hyphens (e.g. 1-4, 7, 10-12).
+                  {text("Format: Individual pages separated by commas or ranges with hyphens (e.g. 1-4, 7, 10-12).")}
                 </p>
               </div>
 
@@ -233,31 +237,31 @@ export default function SplitPdfClient() {
                 {isProcessing ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin" />
-                    Extracting Pages...
+                    {text("Extracting Pages...")}
                   </>
                 ) : (
                   <>
                     <Scissors className="w-5 h-5" />
-                    Extract Selected Pages
+                    {text("Extract Selected Pages")}
                   </>
                 )}
               </Button>
             </div>
           )}
-          {errorMessage && <p role="alert" className="mt-4 text-sm font-semibold text-red-700">{errorMessage}</p>}
+          {errorMessage && <p role="alert" className="mt-4 text-sm font-semibold text-red-700">{text(errorMessage)}</p>}
 
           {splitPdfBlobUrl && (
             <div className="mt-8 p-6 rounded-2xl bg-cyan-950/60 border border-cyan-500/40 text-center">
-              <h3 className="mb-2 text-lg font-bold text-slate-900">Split PDF Ready!</h3>
+              <h3 className="mb-2 text-lg font-bold text-slate-900">{text("Split PDF Ready!")}</h3>
               <p className="mb-4 text-sm text-slate-600">
-                Selected pages were extracted into a new PDF document in browser memory.
+                {text("Selected pages were extracted into a new PDF document in browser memory.")}
               </p>
               <a
                 href={splitPdfBlobUrl}
                 download={`extracted_pages_${Date.now()}.pdf`}
                 className="inline-flex items-center gap-2 rounded-xl bg-cyan-600 px-6 py-3 text-sm font-bold text-white hover:bg-cyan-700"
               >
-                <Download className="w-4 h-4" /> Download Extracted PDF
+                <Download className="w-4 h-4" />{' '}{text("Download Extracted PDF")}
               </a>
             </div>
           )}

@@ -10,13 +10,13 @@ export const metadata: Metadata = {
   keywords:
     'image compressor online, jpeg compression, png optimizer, image size reducer, webp input, jpeg output',
   alternates: {
-    canonical: 'https://toolioz.com/pdftools/image-compressor',
+    canonical: 'https://toolioz.com/en/pdftools/image-compressor',
   },
   openGraph: {
     title: 'Image Compressor | Toolioz',
     description:
       'Reads a JPEG, PNG, or WebP and saves a JPEG. A target size in KB can still be missed.',
-    url: 'https://toolioz.com/pdftools/image-compressor',
+    url: 'https://toolioz.com/en/pdftools/image-compressor',
     type: 'website',
     images: [
       {
@@ -46,7 +46,7 @@ export default function ImageCompressorPage() {
     applicationCategory: 'DesignApplication',
     operatingSystem: 'All',
     isAccessibleForFree: true,
-    url: 'https://toolioz.com/pdftools/image-compressor',
+    url: 'https://toolioz.com/en/pdftools/image-compressor',
     provider: {
       '@type': 'Organization',
       name: 'Toolioz',

@@ -1,5 +1,6 @@
 'use client';
 
+import { useSiteLocale } from '@/components/layout/SiteLocale';
 import React, { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -30,6 +31,7 @@ const CAR_LOAN_FAQS = [
 ];
 
 export default function CarLoanClient() {
+  const { text } = useSiteLocale();
   const [principal, setPrincipal] = useState<number>(500000);
   const [rate, setRate] = useState<number>(8.5);
   const [years, setYears] = useState<number>(5);
@@ -49,11 +51,10 @@ export default function CarLoanClient() {
       <div className={styles.wrapper}>
         <header className={styles.header}>
           <div className="mx-auto max-w-6xl">
-            <h1 className={styles.title}>Car Loan EMI Calculator 2026</h1>
-            <p className={styles.subtitle}>A reducing-balance car-loan EMI is the fixed monthly payment that clears the principal and interest over the tenure. Total interest is the sum of EMIs minus the amount borrowed.</p>
+            <h1 className={styles.title}>{text("Car Loan EMI Calculator 2026")}</h1>
+            <p className={styles.subtitle}>{text("A reducing-balance car-loan EMI is the fixed monthly payment that clears the principal and interest over the tenure. Total interest is the sum of EMIs minus the amount borrowed.")}</p>
             <div className="mx-auto mt-6 max-w-[700px] rounded-lg border border-[#fbbf24] bg-[#fffbeb] px-4 py-3 text-left text-[0.8rem] leading-[1.6] text-[#92400e]">
-              <strong>⚠️ Disclaimer:</strong> The 8.5% rate is an illustrative default. The payment is principal and interest only. Insurance, fuel, and a down payment are not included.
-            </div>
+              <strong>{text("⚠️ Disclaimer:")}</strong> {text("The 8.5% rate is an illustrative default. The payment is principal and interest only. Insurance, fuel, and a down payment are not included.")} </div>
           </div>
         </header>
 
@@ -62,21 +63,21 @@ export default function CarLoanClient() {
             <Card className={styles.inputCard}>
               <div className={styles.inputGroup}>
                 <Input 
-                  label="Loan amount" 
+                  label={text("Loan amount")}
                   type="number" 
                   value={principal} 
                   onChange={(e) => setPrincipal(Number(e.target.value))}
                   prefix="₹"
                 />
                 <Input 
-                  label="Interest Rate (%)" 
+                  label={text("Interest Rate (%)")}
                   type="number" 
                   value={rate} 
                   onChange={(e) => setRate(Number(e.target.value))}
                   suffix="%"
                 />
                 <Input 
-                  label="Loan Tenure (Years)" 
+                  label={text("Loan Tenure (Years)")}
                   type="number" 
                   value={years} 
                   onChange={(e) => setYears(Number(e.target.value))}
@@ -87,19 +88,19 @@ export default function CarLoanClient() {
 
             <div className={styles.resultCol}>
               <Card className="rounded-2xl border border-sky-500/30 bg-sky-700 dark:bg-[#1f2430] dark:border-[#333a4d] p-6 text-center text-white sm:p-8 relative">
-                <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-sky-100 dark:text-sky-400">Monthly EMI</h2>
+                <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-sky-100 dark:text-sky-400">{text("Monthly EMI")}</h2>
                 <div className={styles.resultValue}>{formatCurrency(result)}</div>
                 <div className={styles.stats}>
                   <div className={styles.statItem}>
-                    <span className={styles.statLabel}>Total Interest</span>
+                    <span className={styles.statLabel}>{text("Total Interest")}</span>
                     <span className={styles.statVal}>{formatCurrency(result * years * 12 - principal)}</span>
                   </div>
                   <div className={styles.statItem}>
-                    <span className={styles.statLabel}>Total Payable</span>
+                    <span className={styles.statLabel}>{text("Total Payable")}</span>
                     <span className={styles.statVal}>{formatCurrency(result * years * 12)}</span>
                   </div>
                   <div className={styles.statItem}>
-                    <span className={styles.statLabel}>Loan Amount</span>
+                    <span className={styles.statLabel}>{text("Loan Amount")}</span>
                     <span className={styles.statVal}>{formatCurrency(principal)}</span>
                   </div>
                 </div>
@@ -108,16 +109,12 @@ export default function CarLoanClient() {
                   className={styles.btn}
                   onClick={() => window.print()}
                 >
-                  <Printer className="mr-2 size-4" />
-                  Print this calculation
-                </Button>
+                  <Printer className="mr-2 size-4" />{text("Print this calculation")} </Button>
               </Card>
 
               <div className={styles.infoBox}>
                 <div className={`${styles.infoIcon} text-cyan-500`}><Info size={20} /></div>
-                <p className={styles.infoText}>
-                  An Equated Monthly Installment (EMI) is a fixed payment amount made by a borrower to a lender at a specified date each calendar month.
-                </p>
+                <p className={styles.infoText}>{text("An Equated Monthly Installment (EMI) is a fixed payment amount made by a borrower to a lender at a specified date each calendar month.")} </p>
               </div>
             </div>
           </div>
@@ -131,23 +128,22 @@ export default function CarLoanClient() {
         <div className="mx-auto mt-12 max-w-[900px]">
           <Card className="!p-8 bg-[#ecfeff]">
             <h2 className="mb-6 text-[1.4rem] font-bold text-[#0891b2] flex items-center gap-2">
-              <ShieldCheck className="text-[#06b6d4]" /> Same rate, two tenures
-            </h2>
+              <ShieldCheck className="text-[#06b6d4]" /> {text("Same rate, two tenures")} </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div>
-                <h3 className="mb-3 text-[1.05rem] font-bold text-[#0891b2]">5 years</h3>
+                <h3 className="mb-3 text-[1.05rem] font-bold text-[#0891b2]">{text("5 years")}</h3>
                 <ul className="flex flex-col gap-3 text-[0.875rem] leading-[1.6] text-[#0891b2]/80">
-                  <li><strong>Inputs:</strong> ₹5,00,000 at 8.5% for 5 years.</li>
-                  <li><strong>EMI:</strong> About ₹10,258 a month.</li>
-                  <li><strong>Interest:</strong> About ₹1,15,496. Total paid is about ₹6,15,496.</li>
+                  <li><strong>{text("Inputs:")}</strong> {text("₹5,00,000 at 8.5% for 5 years.")}</li>
+                  <li><strong>{text("EMI:")}</strong> {text("About ₹10,258 a month.")}</li>
+                  <li><strong>{text("Interest:")}</strong> {text("About ₹1,15,496. Total paid is about ₹6,15,496.")}</li>
                 </ul>
               </div>
               <div>
-                <h3 className="mb-3 text-[1.05rem] font-bold text-[#0891b2]">3 years</h3>
+                <h3 className="mb-3 text-[1.05rem] font-bold text-[#0891b2]">{text("3 years")}</h3>
                 <ul className="flex flex-col gap-3 text-[0.875rem] leading-[1.6] text-[#0891b2]/80">
-                  <li><strong>Same balance and rate:</strong> About ₹15,784 a month.</li>
-                  <li><strong>Interest:</strong> About ₹68,216.</li>
-                  <li><strong>Not applied:</strong> Tax, depreciation, insurance, and fuel are not added.</li>
+                  <li><strong>{text("Same balance and rate:")}</strong> {text("About ₹15,784 a month.")}</li>
+                  <li><strong>{text("Interest:")}</strong> {text("About ₹68,216.")}</li>
+                  <li><strong>{text("Not applied:")}</strong> {text("Tax, depreciation, insurance, and fuel are not added.")}</li>
                 </ul>
               </div>
             </div>
@@ -156,8 +152,8 @@ export default function CarLoanClient() {
 
         <section className="mx-auto max-w-[900px] px-6 py-16">
           <div className="mb-10 text-center">
-            <h2 className="text-[1.8rem] font-black text-[var(--text-primary)]">How this EMI is built</h2>
-            <p className="mt-3 text-[1rem] text-[var(--text-secondary)]">One loan amount, one annual rate, and a tenure in years. The rate does not change when the tenure changes.</p>
+            <h2 className="text-[1.8rem] font-black text-[var(--text-primary)]">{text("How this EMI is built")}</h2>
+            <p className="mt-3 text-[1rem] text-[var(--text-secondary)]">{text("One loan amount, one annual rate, and a tenure in years. The rate does not change when the tenure changes.")}</p>
           </div>
           
           <div className="grid gap-6 md:grid-cols-2">
@@ -166,13 +162,13 @@ export default function CarLoanClient() {
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-50 text-cyan-600">
                   <BookOpen size={20} />
                 </div>
-                <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">Reducing balance only</h3>
+                <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">{text("Reducing balance only")}</h3>
               </div>
               <ul className="flex flex-col gap-3 text-[0.9rem] leading-[1.6] text-[var(--text-secondary)]">
-                <li className="flex gap-2"><span className="mt-1 shrink-0 text-cyan-500">•</span><span><strong>Formula:</strong> M = P [ i(1 + i)^n ] / [ (1 + i)^n − 1 ]. i is the annual rate divided by 12.</span></li>
-                <li className="flex gap-2"><span className="mt-1 shrink-0 text-cyan-500">•</span><span><strong>Flat rate:</strong> Interest on the original principal for the whole tenure is not calculated.</span></li>
-                <li className="flex gap-2"><span className="mt-1 shrink-0 text-cyan-500">•</span><span><strong>Fees:</strong> A processing fee and a foreclosure charge are not added.</span></li>
-                <li className="flex gap-2"><span className="mt-1 shrink-0 text-cyan-500">•</span><span><strong>Currency:</strong> Amounts are formatted in rupees.</span></li>
+                <li className="flex gap-2"><span className="mt-1 shrink-0 text-cyan-500">•</span><span><strong>{text("Formula:")}</strong> {text("M = P [ i(1 + i)^n ] / [ (1 + i)^n − 1 ]. i is the annual rate divided by 12.")}</span></li>
+                <li className="flex gap-2"><span className="mt-1 shrink-0 text-cyan-500">•</span><span><strong>{text("Flat rate:")}</strong> {text("Interest on the original principal for the whole tenure is not calculated.")}</span></li>
+                <li className="flex gap-2"><span className="mt-1 shrink-0 text-cyan-500">•</span><span><strong>{text("Fees:")}</strong> {text("A processing fee and a foreclosure charge are not added.")}</span></li>
+                <li className="flex gap-2"><span className="mt-1 shrink-0 text-cyan-500">•</span><span><strong>{text("Currency:")}</strong> {text("Amounts are formatted in rupees.")}</span></li>
               </ul>
             </div>
 
@@ -181,13 +177,13 @@ export default function CarLoanClient() {
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-red-600">
                   <AlertTriangle size={20} />
                 </div>
-                <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">Not in the payment</h3>
+                <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">{text("Not in the payment")}</h3>
               </div>
               <ul className="flex flex-col gap-3 text-[0.9rem] leading-[1.6] text-[var(--text-secondary)]">
-                <li className="flex gap-2"><span className="mt-1 shrink-0 text-red-500">•</span><span><strong>Down payment:</strong> The amount entered is the balance. A car price is not split.</span></li>
-                <li className="flex gap-2"><span className="mt-1 shrink-0 text-red-500">•</span><span><strong>Insurance and fuel:</strong> They are not added to the EMI.</span></li>
-                <li className="flex gap-2"><span className="mt-1 shrink-0 text-red-500">•</span><span><strong>Used-car premium:</strong> The rate is whatever is typed. It does not rise by 2–4%.</span></li>
-                <li className="flex gap-2"><span className="mt-1 shrink-0 text-red-500">•</span><span><strong>Income:</strong> A 15% of salary check is not performed.</span></li>
+                <li className="flex gap-2"><span className="mt-1 shrink-0 text-red-500">•</span><span><strong>{text("Down payment:")}</strong> {text("The amount entered is the balance. A car price is not split.")}</span></li>
+                <li className="flex gap-2"><span className="mt-1 shrink-0 text-red-500">•</span><span><strong>{text("Insurance and fuel:")}</strong> {text("They are not added to the EMI.")}</span></li>
+                <li className="flex gap-2"><span className="mt-1 shrink-0 text-red-500">•</span><span><strong>{text("Used-car premium:")}</strong> {text("The rate is whatever is typed. It does not rise by 2–4%.")}</span></li>
+                <li className="flex gap-2"><span className="mt-1 shrink-0 text-red-500">•</span><span><strong>{text("Income:")}</strong> {text("A 15% of salary check is not performed.")}</span></li>
               </ul>
             </div>
 
@@ -196,17 +192,17 @@ export default function CarLoanClient() {
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
                   <Lightbulb size={20} />
                 </div>
-                <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">3 years at the same 8.5%</h3>
+                <h3 className="text-[1.1rem] font-bold text-[var(--text-primary)]">{text("3 years at the same 8.5%")}</h3>
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <ul className="flex flex-col gap-3 text-[0.9rem] leading-[1.6] text-[var(--text-secondary)]">
-                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-emerald-500">✅</span><span>EMI is about ₹15,784, higher than the 5-year payment of about ₹10,258.</span></li>
-                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-emerald-500">✅</span><span>Interest is about ₹68,216, versus about ₹1,15,496 over 5 years.</span></li>
-                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-emerald-500">✅</span><span>The shorter tenure does not receive a lower rate.</span></li>
+                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-emerald-500">✅</span><span>{text("EMI is about ₹15,784, higher than the 5-year payment of about ₹10,258.")}</span></li>
+                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-emerald-500">✅</span><span>{text("Interest is about ₹68,216, versus about ₹1,15,496 over 5 years.")}</span></li>
+                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-emerald-500">✅</span><span>{text("The shorter tenure does not receive a lower rate.")}</span></li>
                 </ul>
                 <ul className="flex flex-col gap-3 text-[0.9rem] leading-[1.6] text-[var(--text-secondary)]">
-                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-emerald-500">✅</span><span>This is the same reducing-balance formula as the mortgage calculator.</span></li>
-                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-emerald-500">✅</span><span>That mortgage page formats US dollars. This page formats rupees.</span></li>
+                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-emerald-500">✅</span><span>{text("This is the same reducing-balance formula as the mortgage calculator.")}</span></li>
+                  <li className="flex gap-2"><span className="mt-1 shrink-0 text-emerald-500">✅</span><span>{text("That mortgage page formats US dollars. This page formats rupees.")}</span></li>
                 </ul>
               </div>
             </div>

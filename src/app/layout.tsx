@@ -136,7 +136,6 @@ export default function RootLayout({
         <link rel="alternate" type="application/rss+xml" title="Toolioz" href="https://toolioz.com/feed.xml" />
       </head>
       <body className="min-h-screen bg-background font-sans text-foreground selection:bg-[#0072F5] selection:text-white">
-        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-zinc-900 focus:shadow-lg">Skip to tool content</a>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-VM8TJM1RER"
           strategy="afterInteractive"

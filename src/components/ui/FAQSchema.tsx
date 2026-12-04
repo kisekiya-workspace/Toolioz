@@ -1,5 +1,6 @@
 'use client';
 
+import { useSiteLocale } from '@/components/layout/SiteLocale';
 import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 
@@ -15,10 +16,13 @@ interface FAQSchemaProps {
 export const FAQSchema: React.FC<FAQSchemaProps> = ({ faqs }) => {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
+  const { text } = useSiteLocale();
+  const localizedFaqs = faqs.map(({ question, answer }) => ({ question: text(question), answer: text(answer) }));
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    "mainEntity": faqs.map(faq => ({
+    "mainEntity": localizedFaqs.map(faq => ({
       "@type": "Question",
       "name": faq.question,
       "acceptedAnswer": {
@@ -37,10 +41,10 @@ export const FAQSchema: React.FC<FAQSchemaProps> = ({ faqs }) => {
       <section className="border-t border-slate-200 bg-slate-50/50 py-16 sm:py-20 my-8">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <h2 className="mb-10 text-center text-2xl sm:text-3xl font-black text-slate-900">
-            Frequently Asked Questions
+            {text('Frequently Asked Questions')}
           </h2>
           <div className="mx-auto flex max-w-4xl flex-col gap-4 sm:gap-5">
-            {faqs.map((faq, i) => (
+            {localizedFaqs.map((faq, i) => (
               <div 
                 key={i} 
                 className={[
@@ -49,7 +53,7 @@ export const FAQSchema: React.FC<FAQSchemaProps> = ({ faqs }) => {
                 ].join(' ')}
               >
                 <button
-                  className="flex w-full items-center justify-between gap-4 bg-white px-6 py-5 text-left text-sm sm:text-base font-bold leading-6 text-slate-900"
+                  className="flex w-full items-center justify-between gap-4 bg-white px-6 py-5 text-start text-sm sm:text-base font-bold leading-6 text-slate-900"
                   onClick={() => setOpenIndex(openIndex === i ? null : i)}
                   aria-expanded={openIndex === i}
                 >

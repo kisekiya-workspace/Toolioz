@@ -71,8 +71,9 @@ import { ADSENSE_INDEX_TOOL_IDS, ADSENSE_NOINDEX_HOWTO_SLUGS } from '@/lib/adsen
 import { TOOLS as LEGACY_TOOLS } from '@/data/sociials-tools';
 import { canonicalToolPath, CHANGING_RULES_NOINDEX_PATHS, PAUSED_TOOL_PATHS, TOOL_ALIASES, WITHHELD_TOOL_PATHS } from '@/lib/tool-routes';
 import { MAKERS_TOOLS } from '@/lib/makers-catalog';
+import { studentTools, studentToolSlugs } from '@/lib/student-tools';
 
-export type Category = 'finance' | 'devtools' | 'design' | 'pdftools' | 'audiotools' | 'biodata' | 'utility' | 'gaming' | 'makers';
+export type Category = 'finance' | 'devtools' | 'design' | 'pdftools' | 'audiotools' | 'biodata' | 'utility' | 'gaming' | 'makers' | 'students';
 
 export interface Tool {
   id: string;
@@ -693,6 +694,10 @@ export const TOOLS: Tool[] = [
     category: tool.category as Category,
     isTrending: tool.isTrending,
   })),
+  ...studentToolSlugs.map((slug) => {
+    const { title, description, icon, color } = studentTools[slug];
+    return { id: slug, title, desc: description, icon, href: `/students/${slug}`, color, category: 'students' as const };
+  }),
   // ═══ BIODATA TOOLS ═══
   {
     id: 'biodata-generator',
@@ -747,7 +752,7 @@ function normalizePath(pathname: string): string {
 
 function isToolPagePath(path: string): boolean {
   if (path === '/biodata' || path === '/resume-builder') return true;
-  return /^\/(finance|devtools|design|pdftools|audiotools|biodata|minecraft|gaming|pokemon|dnd|craft|kitchen|maker|home|music|electronics|converters)\/.+/.test(path) && !path.includes('/blog/');
+  return /^\/(finance|devtools|design|pdftools|audiotools|biodata|minecraft|gaming|pokemon|dnd|craft|kitchen|maker|home|music|electronics|converters|students)\/.+/.test(path) && !path.includes('/blog/');
 }
 
 /** Compatibility helper for ad components; catalog restoration does not enable ads. */
@@ -829,6 +834,13 @@ export const CATEGORIES = [
     desc: 'Minecraft, FPS sensitivity, Pokemon types, and D&D 5e calculators with frozen math.',
     color: '#16a34a',
     icon: Gamepad2
+  },
+  {
+    id: 'students',
+    title: 'Student Tools',
+    desc: 'Calculate GPA, final grades, and attendance. Plan exams and practice flashcards.',
+    color: '#1d4ed8',
+    icon: GraduationCap,
   },
   {
     id: 'makers',

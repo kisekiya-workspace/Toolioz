@@ -15,12 +15,12 @@ export const metadata: Metadata = {
     'pdf page extractor no upload',
   ],
   alternates: {
-    canonical: 'https://toolioz.com/pdftools/split-pdf',
+    canonical: 'https://toolioz.com/en/pdftools/split-pdf',
   },
   openGraph: {
     title: 'Split PDF Online | Toolioz',
     description: 'Extracts selected PDF pages or splits a document, with the file kept in the browser.',
-    url: 'https://toolioz.com/pdftools/split-pdf',
+    url: 'https://toolioz.com/en/pdftools/split-pdf',
     type: 'website',
     images: ['/tooliozLogo.png'],
   },
@@ -42,7 +42,7 @@ export default function SplitPdfPage() {
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'All',
     isAccessibleForFree: true,
-    url: 'https://toolioz.com/pdftools/split-pdf',
+    url: 'https://toolioz.com/en/pdftools/split-pdf',
     provider: {
       '@type': 'Organization',
       name: 'Toolioz',

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { INDEXABLE_TOOLS } from '@/lib/tools';
 import { canonicalToolPath, CHANGING_RULES_NOINDEX_PATHS, PAUSED_TOOL_PATHS, TOOL_ALIASES, WITHHELD_TOOL_PATHS } from '@/lib/tool-routes';
+import { englishPagePath } from './localized-routes';
 
 export const SITE_URL = 'https://toolioz.com';
 export const SITE_NAME = 'Toolioz';
@@ -42,7 +43,7 @@ export function buildCalculatorJsonLd(options: {
     '@type': 'WebApplication',
     name: options.name,
     description: options.description,
-    url: absoluteUrl(canonicalToolPath(options.path)),
+    url: absoluteUrl(englishPagePath(canonicalToolPath(options.path))),
     applicationCategory: options.applicationCategory ?? 'FinanceApplication',
     operatingSystem: 'Any',
     browserRequirements: 'Requires JavaScript',
@@ -156,7 +157,8 @@ export function buildPageMetadata(options: {
   type?: 'website' | 'article';
   robots?: Metadata['robots'];
 }): Metadata {
-  const canonical = absoluteUrl(canonicalToolPath(options.path));
+  const toolPath = canonicalToolPath(options.path);
+  const canonical = absoluteUrl(englishPagePath(toolPath));
   const plainTitle = options.title.replace(/(?:\s*[|—–-]\s*Toolioz(?:\s+(?:Tools|DevTools|Research))?)$/i, '').trim();
   const title = `${plainTitle} | ${SITE_NAME}`;
   return {
@@ -173,7 +175,7 @@ export function buildPageMetadata(options: {
     alternates: {
       canonical,
       types: {
-        'text/markdown': `${canonical}.md`,
+        'text/markdown': `${absoluteUrl(toolPath)}.md`,
       },
     },
     openGraph: {
@@ -202,7 +204,7 @@ export function buildBreadcrumbJsonLd(items: Array<{ name: string; url: string }
       '@type': 'ListItem',
       position: index + 1,
       name: item.name,
-      item: absoluteUrl(canonicalToolPath(item.url)),
+      item: absoluteUrl(englishPagePath(canonicalToolPath(item.url))),
     })),
   };
 }

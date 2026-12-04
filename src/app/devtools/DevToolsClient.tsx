@@ -8,9 +8,13 @@ import { ArrowRight, BookOpen, Search, ShieldCheck, Terminal, Zap, X } from 'luc
 import { Footer } from '@/components/layout/Footer';
 import Link from 'next/link';
 import { PUBLISHER_READY_TOOLS as TOOLS } from '@/lib/tools';
+import { localizedLink } from '@/lib/localized-routes';
+import { localizedPageCopy } from '@/lib/localized-copy';
+import { useSiteLocale } from '@/components/layout/SiteLocale';
 
 export default function DevToolsClient() {
   const [search, setSearch] = useState('');
+  const { locale, copy, text } = useSiteLocale();
 
   const devTools = useMemo(
     () =>
@@ -30,9 +34,10 @@ export default function DevToolsClient() {
       devTools.filter(
         (tool) =>
           tool.title.toLowerCase().includes(normalizedSearch) ||
-          tool.desc.toLowerCase().includes(normalizedSearch),
+          tool.desc.toLowerCase().includes(normalizedSearch) ||
+          localizedPageCopy(locale, tool.href)?.title.toLowerCase().includes(normalizedSearch),
       ),
-    [devTools, normalizedSearch],
+    [devTools, normalizedSearch, locale],
   );
 
   return (
@@ -42,16 +47,16 @@ export default function DevToolsClient() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-3 inline-flex items-center gap-2">
             <Badge variant="outline" dot pulse size="sm" className="font-mono text-xs">
-              Developer Productivity Suite
+              {locale === 'en' ? 'Developer Productivity Suite' : text('Tool Categories')}
             </Badge>
           </div>
           
           <h1 className="text-[32px] font-semibold leading-none tracking-[-1.28px] text-[#171717] sm:text-5xl sm:tracking-[-2.28px] dark:text-[#ededed]">
-            Essential <span className="text-amber-500">Developer</span> Utilities
+            {locale === 'en' ? <>Essential <span className="text-amber-500">{text("Developer")}</span> Utilities</> : copy.pages.developer.title}
           </h1>
           
           <p className="mx-auto mt-2 max-w-2xl text-xs sm:text-sm text-zinc-500 leading-relaxed dark:text-zinc-400">
-            JSON formatting, JWT inspection, regex testing, UUID, hash, and timestamp conversion. Pages labelled local processing keep pasted text in the tab.
+            {locale === 'en' ? 'JSON formatting, JWT inspection, regex testing, UUID, hash, and timestamp conversion. Pages labelled local processing keep pasted text in the tab.' : copy.pages.developer.description}
           </p>
 
           {/* Search Box */}
@@ -60,7 +65,8 @@ export default function DevToolsClient() {
               <Search size={18} className="ml-3 shrink-0 text-zinc-400" />
               <input
                 type="search"
-                placeholder="Search (JSON, JWT, Regex, UUID)..."
+                aria-label={text('Search tools')}
+                placeholder={locale === 'en' ? 'Search (JSON, JWT, Regex, UUID)...' : text('Search tools')}
                 className="w-full border-none bg-transparent px-3 py-1 text-sm font-medium text-zinc-950 outline-none placeholder:text-zinc-400 dark:text-zinc-50"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -68,6 +74,7 @@ export default function DevToolsClient() {
               {search && (
                 <button
                   onClick={() => setSearch('')}
+                  aria-label={text('Clear search')}
                   className="mr-2 text-xs font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
                 >
                   <X size={14} />
@@ -84,20 +91,22 @@ export default function DevToolsClient() {
           <div className="mb-6 flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800">
             <div>
               <h2 className="text-xl font-extrabold tracking-tight text-zinc-950 sm:text-2xl dark:text-zinc-50">
-                {search ? `Search Results (${filteredTools.length})` : 'All Developer Tools'}
+                {search ? `${text('Search results')} (${filteredTools.length})` : locale === 'en' ? 'All Developer Tools' : copy.pages.developer.title}
               </h2>
               <p className="text-xs text-zinc-500 mt-0.5 dark:text-zinc-400">
                 Formatters and testers with documented limits. JWT decoding is not verification.
               </p>
             </div>
             <Badge variant="mono" size="sm">
-              {filteredTools.length} tools
+              {filteredTools.length} {locale === 'en' ? 'tools' : text('Tools')}
             </Badge>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredTools.map((tool) => (
-              <Link key={tool.id} href={tool.href} className="group block">
+            {filteredTools.map((tool) => {
+              const translation = localizedPageCopy(locale, tool.href);
+              return (
+              <Link key={tool.id} href={localizedLink(locale, tool.href)} lang={locale !== 'en' && !translation ? 'en' : undefined} className="group block">
                 <Card hoverable className="h-full p-5 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-3">
@@ -114,10 +123,10 @@ export default function DevToolsClient() {
                       )}
                     </div>
                     <h3 className="text-base font-bold text-zinc-950 transition-colors group-hover:text-amber-600 mb-1 dark:text-zinc-50 dark:group-hover:text-amber-400">
-                      {tool.title}
+                      {translation?.title ?? tool.title}
                     </h3>
                     <p className="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                      {tool.desc}
+                      {translation?.description ?? tool.desc}
                     </p>
                   </div>
 
@@ -127,7 +136,8 @@ export default function DevToolsClient() {
                   </div>
                 </Card>
               </Link>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
