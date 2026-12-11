@@ -335,6 +335,15 @@
 
 ---
 
+### X Video & GIF Downloader
+- **Canonical URL**: https://toolioz.com/tools/x-video-downloader
+- **Markdown Endpoint**: https://toolioz.com/tools/x-video-downloader.md
+- **Category**: design
+- **Description**: Download videos and GIFs from public Twitter posts in the original MP4 format.
+- **Processing Mode**: 100% Client-Side In-Browser
+
+---
+
 ### X Tap-to-Reveal PNG Maker
 - **Canonical URL**: https://toolioz.com/devtools/x-hidden-image
 - **Markdown Endpoint**: https://toolioz.com/devtools/x-hidden-image.md

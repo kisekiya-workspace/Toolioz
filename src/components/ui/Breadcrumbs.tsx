@@ -10,7 +10,7 @@ import { localizedPageCopy } from '@/lib/localized-copy';
 import { useSiteLocale } from '@/components/layout/SiteLocale';
 
 export const Breadcrumbs = () => {
-  const currentPath = usePathname();
+  const currentPath = usePathname() ?? '/';
   const { locale, text } = useSiteLocale();
   const { prefixed, page } = localizedLocation(currentPath);
   const pathname = prefixed && page ? legacyEnglishPath(page) : currentPath;

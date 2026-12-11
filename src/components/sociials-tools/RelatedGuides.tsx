@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { getToolGuideLinks } from "@/lib/tool-guide-links";
 
 export function RelatedGuides() {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? '/';
   const guides = getToolGuideLinks(pathname);
 
   if (!guides.length) return null;

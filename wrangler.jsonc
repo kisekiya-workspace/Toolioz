@@ -1,8 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "finance-calculator",
+  "main": "src/x-media-worker.ts",
   "compatibility_date": "2026-04-14",
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/x-media"],
     "directory": "out",
     "not_found_handling": "404-page"
   },

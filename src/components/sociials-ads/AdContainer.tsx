@@ -19,7 +19,7 @@ interface AdContainerProps {
 
 export function AdContainer({ slot, format = "auto", responsive = "true", className = "" }: AdContainerProps) {
     const publisherId = process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID;
-    const pathname = usePathname();
+    const pathname = usePathname() ?? '/';
     const hideAds = !isAdSenseEligiblePath(pathname);
 
     useEffect(() => {

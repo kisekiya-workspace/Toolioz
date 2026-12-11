@@ -22,6 +22,7 @@
 /public/pdfjs/
 
 # misc
+/public/x-gif-core/
 .DS_Store
 *.pem
 

@@ -17,6 +17,7 @@ import {
   Coins,
   Hash,
   ImagePlus,
+  Download,
   Key,
   Clock,
   SearchCode,
@@ -503,6 +504,15 @@ export const TOOLS: Tool[] = [
     color: '#a855f7',
     category: 'design',
     isTrending: true
+  },
+  {
+    id: 'x-video-downloader',
+    title: 'X Video & GIF Downloader',
+    desc: 'Download videos and GIFs from public Twitter posts in the original MP4 format.',
+    icon: Download,
+    href: '/tools/x-video-downloader',
+    color: '#0369a1',
+    category: 'design',
   },
   {
     id: 'x-hidden-image',

@@ -56,32 +56,34 @@ export default function ToolsLibraryClient() {
     []
   );
 
+  const matches = useMemo(() => {
+    const terms = query.toLowerCase().split(/[\s&/,-]+/).filter(Boolean);
+    if (!terms.length) return TOOLS;
+    return TOOLS.flatMap(tool => {
+      const local = localizedPageCopy(locale, tool.href);
+      const title = [tool.title, local?.title ?? navigationText(locale, tool.title)].join(' ').toLowerCase();
+      const content = [title, tool.description, tool.category, tool.href,
+        local?.description ?? navigationText(locale, tool.description), navigationText(locale, tool.category),
+      ].join(' ').toLowerCase();
+      if (!terms.every(term => content.includes(term))) return [];
+      return [{ tool, score: terms.filter(term => title.includes(term)).length }];
+    }).sort((a, b) => b.score - a.score).map(item => item.tool);
+  }, [query, locale]);
+
   const categoryCounts = useMemo(
     () =>
       Object.fromEntries(
         categories.map((name) => [
           name,
           name === 'All'
-            ? TOOLS.length
-            : TOOLS.filter((tool) => tool.category === name).length,
+            ? matches.length
+            : matches.filter((tool) => tool.category === name).length,
         ])
       ),
-    [categories]
+    [categories, matches]
   );
 
-  const results = useMemo(() => {
-    const term = query.trim().toLowerCase();
-    return TOOLS.filter(
-      (tool) =>
-        (category === 'All' || tool.category === category) &&
-        (!term || [
-          tool.title, tool.description, tool.category,
-          localizedPageCopy(locale, tool.href)?.title ?? navigationText(locale, tool.title),
-          localizedPageCopy(locale, tool.href)?.description ?? navigationText(locale, tool.description),
-          navigationText(locale, tool.category),
-        ].join(' ').toLowerCase().includes(term))
-    );
-  }, [category, query, locale]);
+  const results = category === 'All' ? matches : matches.filter(tool => tool.category === category);
 
   useEffect(() => {
     const focusSearch = (event: KeyboardEvent) => {
@@ -133,14 +135,14 @@ export default function ToolsLibraryClient() {
                   type="search"
                   aria-label={text('Search all tools')}
                   placeholder={text('Search JSON, SIP, PDF, hash, unit converter…')}
-                  className="w-full border-none bg-transparent px-3 py-1 text-sm font-medium text-zinc-950 outline-none placeholder:text-zinc-400 dark:text-zinc-50"
+                  className="min-w-0 flex-1 border-none bg-transparent px-3 py-2 text-base font-medium text-zinc-950 outline-none placeholder:text-zinc-400 dark:text-zinc-50 [&::-webkit-search-cancel-button]:hidden"
                 />
                 {query ? (
                   <button
                     type="button"
                     aria-label={text('Clear search')}
-                    onClick={() => setQuery('')}
-                    className="mr-2 text-xs font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+                    onClick={() => { setQuery(''); searchRef.current?.focus(); }}
+                    className="grid size-9 shrink-0 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                   >
                     <X size={14} />
                   </button>
@@ -188,7 +190,7 @@ export default function ToolsLibraryClient() {
         <main className="mx-auto max-w-7xl px-4 pt-2 pb-16 sm:px-6 lg:px-8">
           <div className="mb-6 flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800">
             <div>
-              <h2 className="text-xl font-extrabold tracking-tight text-zinc-950 sm:text-2xl dark:text-zinc-50">
+              <h2 aria-live="polite" className="text-xl font-extrabold tracking-tight text-zinc-950 sm:text-2xl dark:text-zinc-50">
                 {query ? `${text('Search Results')} (${results.length})` : locale === 'en' ? `${category} Utilities` : text(category === 'All' ? 'All tools' : category)}
               </h2>
               <p className="text-xs text-zinc-500 mt-0.5 dark:text-zinc-400">

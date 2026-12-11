@@ -125,6 +125,7 @@ In-browser graphics tools, retro dithering, 16:9 split triptychs, and drawing ca
 - [Image & Video Dither Studio](https://toolioz.com/devtools/dither-studio): Apply retro 1-bit, Floyd-Steinberg, Bayer ordered, GameBoy, CGA, and pixel art dithering to images and videos live in browser.
 - [WebGL GLSL Shader Studio](https://toolioz.com/devtools/shader-tool): Interactive real-time GLSL fragment shader editor & playground. Live preview, Shadertoy uniforms, raymarching SDFs, presets, and code export.
 - [Free Shader Background Generator](https://toolioz.com/devtools/background-generator): Design beautiful animated shader-based background images for wallpapers, social headers, and website hero sections.
+- [X Video & GIF Downloader](https://toolioz.com/tools/x-video-downloader): Download videos and GIFs from public Twitter posts in the original MP4 format.
 - [X Tap-to-Reveal PNG Maker](https://toolioz.com/devtools/x-hidden-image): Tap-to-reveal PNG for X and Twitter. Timeline preview versus opened view, brush masks, PNG8.
 - [Split Image in 3](https://toolioz.com/design/split-image-in-3): Crop a photo to 16:9 and split it into 3 equal vertical parts for X, Instagram, and carousels. Client-side PNG export.
 - [Color Format Suite](https://toolioz.com/devtools/color-converter): Convert seamlessly between HEX, RGB, HSL and CMYK color codes with palette generation.

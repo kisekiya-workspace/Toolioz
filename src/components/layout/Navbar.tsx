@@ -40,7 +40,7 @@ function navItemClass(active: boolean) {
 }
 
 export function Navbar({ sidebarOpen, toggleSidebar }: { sidebarOpen: boolean; toggleSidebar: () => void }) {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? '/';
   const { locale, text } = useSiteLocale();
   const [menuPath, setMenuPath] = useState<string | null>(null);
   const isOpen = menuPath === pathname;

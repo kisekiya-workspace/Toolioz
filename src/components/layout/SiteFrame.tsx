@@ -10,7 +10,7 @@ import { localizedCopy } from '@/lib/localized-copy';
 import { legacyEnglishPath, locales, localizedLocation } from '@/lib/localized-routes';
 
 export function SiteFrame({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? '/';
   const immersiveEditor = ['/biodata', '/resume-builder'].some((route) => pathname === route || pathname.startsWith(`${route}/`));
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const { locale: requestedLocale, prefixed, page } = localizedLocation(pathname);
