@@ -1,27 +1,46 @@
 import { getVideos } from '../app/tools/x-video-downloader/media';
 
+type Variant = { content_type?: string; bitrate?: number; url?: string };
+type Attachment = { video_info?: { variants?: Variant[] } };
+
+function bestMp4(media: Attachment) {
+  return media?.video_info?.variants?.filter(item => item.content_type === 'video/mp4' && item.url)
+    .sort((a, b) => (b.bitrate ?? 0) - (a.bitrate ?? 0))[0];
+}
+
 export async function resolvePost(id: string, signal: AbortSignal) {
   const requests = new AbortController();
   const timeout = AbortSignal.timeout(12000);
-  const lookup = async (host: string) => {
-    const response = await fetch('https://' + host + '/i/status/' + id, {
-      redirect: 'error', signal: AbortSignal.any([signal, requests.signal, timeout]),
-      headers: { Accept: 'application/json' },
+  const lookup = async (endpoint: string) => {
+    const response = await fetch(endpoint, {
+      // Workers support manual redirects. Reject 3xx below without following them.
+      redirect: 'manual', signal: AbortSignal.any([signal, requests.signal, timeout, AbortSignal.timeout(5500)]),
+      headers: { Accept: 'application/json', 'User-Agent': 'Toolioz/1.0 (+https://toolioz.com)' },
     });
     if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
       await response.body?.cancel();
       throw new Error('Provider unavailable');
     }
     const data = await response.json();
+    if (data.id_str === id && Array.isArray(data.mediaDetails)) {
+      return getVideos({ tweetID: id, media_extended: data.mediaDetails.map(bestMp4) }, id);
+    }
     const post = data.tweet;
     return getVideos(post ? { tweetID: post.id, media_extended: post.media?.videos ?? [] } : data, id);
   };
   try {
-    const urls = await Promise.any(['api.fxtwitter.com', 'api.vxtwitter.com'].map(lookup));
+    // X public embed token, using the same calculation as vercel/react-tweet.
+    const token = ((Number(id) / 1e15) * Math.PI).toString(6).replace(/(0+|\.)/g, '');
+    const urls = await lookup('https://cdn.syndication.twimg.com/tweet-result?id=' + id + '&lang=en&token=' + token)
+      .catch(() => {
+        signal.throwIfAborted();
+        return Promise.any(['api.fxtwitter.com', 'api.vxtwitter.com'].map(host =>
+          lookup('https://' + host + '/i/status/' + id)));
+      });
     return Response.json({ tweetID: id, media_extended: urls.map(url => ({ url })) });
   } catch {
     signal.throwIfAborted();
-    return new Response('No public video available', { status: 404 });
+    return new Response('Could not resolve public media', { status: 502 });
   } finally {
     requests.abort();
   }
@@ -43,7 +62,7 @@ export async function handleMedia(request: Request) {
     const range = request.headers.get('range');
     const headers = new Headers();
     if (inline && range && /^bytes=(?:\d+-\d*|-\d+)$/.test(range)) headers.set('Range', range);
-    const upstream = await fetch(source, { redirect: 'error', signal: request.signal, headers });
+    const upstream = await fetch(source, { redirect: 'manual', signal: request.signal, headers });
     if (upstream.status === 416) {
       await upstream.body?.cancel();
       const size = upstream.headers.get('content-range');

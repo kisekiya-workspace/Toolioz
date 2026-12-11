@@ -166,7 +166,7 @@ export default function Downloader() {
           <button disabled={!!busy} className={primary}><Search size={17} />Find media</button>
         </div>
         <p className="mt-3 text-xs leading-5 text-zinc-500 dark:text-zinc-400">
-          Toolioz finds public media through FxTwitter or vxTwitter. Save the original MP4 or create a looping GIF from the post.
+          Toolioz checks X’s public embed data, then FxTwitter or vxTwitter if needed. Save the original MP4 or create a looping GIF from the post.
         </p>
       </form>
       <div role="status" className="text-sm font-medium">
