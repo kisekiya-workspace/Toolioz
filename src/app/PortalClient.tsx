@@ -658,12 +658,7 @@ export default function PortalClient() {
           <h2 id="listed-on-heading" className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
             {text("Listed on")}
           </h2>
-          <a
-            href="https://nukkadly.com"
-            className="inline-flex items-center gap-2 rounded-md bg-background px-3 py-2 text-sm font-medium ring-1 ring-border transition-colors hover:ring-zinc-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0072F5]"
-          >
-            Nukkadly <ArrowRight size={14} aria-hidden />
-          </a>
+          <a href="https://nukkadly.com"><img src="https://nukkadly.com/live_on_nukkadly_white.png" alt="Live on Nukkadly" height="48" /></a>
         </div>
       </section>
 
