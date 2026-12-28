@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="title desc">
+  <title id="title">Background removal works best on a simple backdrop</title>
+  <desc id="desc">A contrasting subject on a plain background that reaches the edges is easier to cut out than hair on a busy scene.</desc>
+  <rect width="800" height="420" fill="#f8fafc"/>
+  <text x="40" y="42" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Remove background: simple backdrop versus busy scene</text>
+  <rect x="50" y="80" width="320" height="250" rx="14" fill="#e7e0d4" stroke="#0f172a" stroke-width="2"/>
+  <rect x="145" y="130" width="130" height="150" rx="18" fill="#183f38"/>
+  <rect x="170" y="108" width="80" height="32" rx="6" fill="#102c27"/>
+  <text x="210" y="360" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700" fill="#14532d">Good fit: product on plain field</text>
+  <rect x="430" y="80" width="320" height="250" rx="14" fill="#94a3b8" stroke="#0f172a" stroke-width="2"/>
+  <circle cx="520" cy="150" r="28" fill="#64748b"/>
+  <circle cx="620" cy="190" r="40" fill="#475569"/>
+  <rect x="500" y="230" width="180" height="60" rx="8" fill="#334155"/>
+  <text x="590" y="360" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700" fill="#9a3412">Hard fit: hair, glass, busy scene</text>
+  <text x="40" y="400" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#475569">Toolioz samples the border colors, then uses keep and remove brushes. It is not a portrait neural model.</text>
+</svg>

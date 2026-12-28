@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="title desc">
+  <title id="title">Five field cron expression layout</title>
+  <desc id="desc">A Unix cron expression lists minute, hour, day of month, month, and day of week in that order.</desc>
+  <rect width="800" height="420" fill="#f8fafc"/>
+  <text x="40" y="42" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Cron expression generator: five fields, left to right</text>
+  <rect x="40" y="90" width="130" height="120" rx="10" fill="#fff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="105" y="140" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="700" fill="#6d28d9">*/15</text>
+  <text x="105" y="172" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#475569">minute 0-59</text>
+  <rect x="185" y="90" width="130" height="120" rx="10" fill="#fff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="250" y="140" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="700" fill="#6d28d9">9-17</text>
+  <text x="250" y="172" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#475569">hour 0-23</text>
+  <rect x="330" y="90" width="130" height="120" rx="10" fill="#fff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="395" y="140" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="700" fill="#6d28d9">*</text>
+  <text x="395" y="172" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#475569">day 1-31</text>
+  <rect x="475" y="90" width="130" height="120" rx="10" fill="#fff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="540" y="140" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="700" fill="#6d28d9">*</text>
+  <text x="540" y="172" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#475569">month 1-12</text>
+  <rect x="620" y="90" width="140" height="120" rx="10" fill="#fff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="690" y="140" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="700" fill="#6d28d9">1-5</text>
+  <text x="690" y="172" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#475569">weekday 0-6</text>
+  <text x="40" y="260" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#0f172a">Example: */15 9-17 * * 1-5</text>
+  <text x="40" y="290" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="#475569">Every 15 minutes from 09:00 through 17:45, Monday to Friday, in the server time zone.</text>
+  <text x="40" y="330" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="#475569">If both day fields are restricted, classic crontab runs when either field matches.</text>
+  <text x="40" y="370" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="#475569">Toolioz builds five-field Unix cron and lists the next five run times in the browser zone.</text>
+</svg>

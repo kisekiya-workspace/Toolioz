@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { INDEXABLE_TOOLS } from '@/lib/tools';
 import { standaloneBlogs } from '@/../blogs';
+import { handwrittenBlogs } from '@/lib/handwritten-blogs';
 import { indexedHowToPosts } from '@/lib/howto-content';
 import { ADSENSE_NOINDEX_BLOG_SLUGS } from '@/lib/adsense-catalog';
 import { absoluteUrl, SITE_URL } from '@/lib/seo';
@@ -55,14 +56,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority,
   }));
 
-  const blogRoutes = standaloneBlogs
-    .filter((post) => !ADSENSE_NOINDEX_BLOG_SLUGS.has(post.slug))
-    .map((post) => ({
-    url: `${SITE_URL}/blog/${post.slug}`,
-    lastModified: post.updatedIso ? new Date(post.updatedIso) : undefined,
-    changeFrequency: 'monthly' as const,
-    priority: 0.88,
-  }));
+  const blogRoutes = [
+    ...handwrittenBlogs.map((post) => ({
+      url: `${SITE_URL}${post.href}`,
+      lastModified: new Date(post.updatedIso),
+      changeFrequency: 'monthly' as const,
+      priority: 0.88,
+    })),
+    ...standaloneBlogs
+      .filter((post) => !ADSENSE_NOINDEX_BLOG_SLUGS.has(post.slug))
+      .map((post) => ({
+      url: `${SITE_URL}/blog/${post.slug}`,
+      lastModified: post.updatedIso ? new Date(post.updatedIso) : undefined,
+      changeFrequency: 'monthly' as const,
+      priority: 0.88,
+    })),
+  ];
 
   const pairRoutes = SENSITIVITY_PAIRS.map((pair) => ({
     url: `${SITE_URL}/gaming/${pair.slug}`,

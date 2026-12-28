@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="title desc">
+  <title id="title">PDF to image scale multiplies page pixels</title>
+  <desc id="desc">A Letter page at 1x is 612 by 792 pixels. At 2x and 3x the pixel count grows with the scale.</desc>
+  <rect width="800" height="420" fill="#f8fafc"/>
+  <text x="40" y="42" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700" fill="#0f172a">PDF to image: scale sets pixels per PDF point</text>
+  <rect x="40" y="80" width="150" height="210" rx="10" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+  <text x="115" y="150" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#0f172a">1x</text>
+  <text x="115" y="180" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#475569">612 x 792 px</text>
+  <text x="115" y="206" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#64748b">Letter page</text>
+  <text x="115" y="250" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#64748b">Fast preview</text>
+  <rect x="250" y="70" width="190" height="230" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="345" y="150" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#1d4ed8">2x default</text>
+  <text x="345" y="180" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#1e40af">1224 x 1584 px</text>
+  <text x="345" y="206" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#334155">Screen and slides</text>
+  <text x="345" y="250" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#334155">Sharper type</text>
+  <rect x="500" y="55" width="250" height="260" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="625" y="150" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#c2410c">3x HD</text>
+  <text x="625" y="180" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#9a3412">1836 x 2376 px</text>
+  <text x="625" y="206" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#334155">Zoom and light print</text>
+  <text x="625" y="250" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#334155">Larger files</text>
+  <text x="40" y="360" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#475569">PNG keeps the rendered pixels. JPEG writes a smaller, lossy file. A scan cannot gain detail it never stored.</text>
+  <text x="40" y="388" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#475569">Pages over 8192 px on a side, or over 16 megapixels, fail at that scale. Drop to 1x or 2x.</text>
+</svg>

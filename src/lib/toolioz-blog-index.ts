@@ -1,5 +1,6 @@
 import { ADSENSE_NOINDEX_BLOG_SLUGS } from '@/lib/adsense-catalog';
 import { standaloneBlogs } from '@/../blogs';
+import { handwrittenBlogs } from './handwritten-blogs';
 import { indexedHowToPosts } from './howto-content';
 
 export type TooliozBlogIndexItem = {
@@ -16,6 +17,18 @@ export type TooliozBlogIndexItem = {
 };
 
 export const allTooliozBlogPosts: TooliozBlogIndexItem[] = [
+  ...handwrittenBlogs.map((post) => ({
+    slug: post.slug,
+    title: post.title,
+    description: post.description,
+    keywords: [...post.keywords],
+    updated: post.updated,
+    updatedIso: post.updatedIso,
+    readTime: post.readTime,
+    href: post.href,
+    toolHref: post.toolHref,
+    category: post.category,
+  })),
   ...standaloneBlogs
     .filter((post) => !ADSENSE_NOINDEX_BLOG_SLUGS.has(post.slug))
     .map((post) => ({

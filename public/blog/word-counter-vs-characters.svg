@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="title desc">
+  <title id="title">Word counter and character counter measure different units</title>
+  <desc id="desc">The same sentence has a word count, a character count with spaces, and a character count without spaces.</desc>
+  <rect width="800" height="420" fill="#f8fafc"/>
+  <text x="40" y="42" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Word counter: words and characters are different limits</text>
+  <rect x="40" y="80" width="720" height="70" rx="10" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+  <text x="60" y="122" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" fill="#0f172a">Count the draft before the form does.</text>
+  <rect x="40" y="180" width="220" height="140" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="150" y="230" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="28" font-weight="700" fill="#1d4ed8">7</text>
+  <text x="150" y="262" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="#1e3a8a">words</text>
+  <text x="150" y="288" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#475569">split on spaces</text>
+  <rect x="290" y="180" width="220" height="140" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="400" y="230" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="28" font-weight="700" fill="#15803d">36</text>
+  <text x="400" y="262" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="#166534">characters</text>
+  <text x="400" y="288" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#475569">spaces included</text>
+  <rect x="540" y="180" width="220" height="140" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="650" y="230" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="28" font-weight="700" fill="#c2410c">30</text>
+  <text x="650" y="262" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="#9a3412">no spaces</text>
+  <text x="650" y="288" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#475569">whitespace removed</text>
+  <text x="40" y="360" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#475569">A word limit and a character limit are not interchangeable. Paste only the text the form will count.</text>
+  <text x="40" y="388" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#475569">Toolioz text tools count in the browser. The submission box is still the official counter.</text>
+</svg>

@@ -2,6 +2,7 @@ import { ADSENSE_NOINDEX_BLOG_SLUGS } from '@/lib/adsense-catalog';
 import { indexedHowToPosts } from '@/lib/howto-content';
 import { SITE_NAME, SITE_URL } from '@/lib/seo';
 import { standaloneBlogs } from '@/../blogs';
+import { handwrittenBlogs } from '@/lib/handwritten-blogs';
 
 export const dynamic = 'force-static';
 
@@ -15,6 +16,12 @@ function escapeXml(value: string): string {
 
 export function GET() {
   const posts = [
+    ...handwrittenBlogs.map((post) => ({
+      title: post.title,
+      description: post.description,
+      url: `${SITE_URL}${post.href}`,
+      updatedIso: post.updatedIso,
+    })),
     ...standaloneBlogs
       .filter((post) => !ADSENSE_NOINDEX_BLOG_SLUGS.has(post.slug))
       .map((post) => ({

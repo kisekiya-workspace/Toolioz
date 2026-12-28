@@ -1,0 +1,67 @@
+export const handwrittenBlogs = [
+  {
+    slug: 'pdf-to-image',
+    title: 'I have a PDF and they want pictures of the pages',
+    description:
+      'A practical walkthrough for turning PDF pages into PNG or JPEG files when a form, slide, or chat will not take the PDF itself.',
+    href: '/blog/pdf-to-image',
+    toolHref: '/pdftools/pdf-to-image',
+    updated: 'December 2026',
+    updatedIso: '2026-12-28',
+    readTime: '12 min read',
+    category: 'Guides',
+    keywords: ['pdf to image', 'convert pdf to jpg', 'pdf to png'],
+  },
+  {
+    slug: 'remove-background-image',
+    title: 'I need the background gone, and I do not want to upload the photo',
+    description:
+      'When a local cutout is enough, when it is not, and how to finish a transparent PNG without sending the picture to a stranger’s server.',
+    href: '/blog/remove-background-image',
+    toolHref: '/design/background-remover',
+    updated: 'December 2026',
+    updatedIso: '2026-12-28',
+    readTime: '12 min read',
+    category: 'Guides',
+    keywords: ['remove background from image', 'background remover', 'transparent png'],
+  },
+  {
+    slug: 'cron-expression-generator',
+    title: 'That cron line looks like noise until it runs at the wrong hour',
+    description:
+      'How to read a five-field cron expression, catch the weekday trap, and check the next run times before a job goes live.',
+    href: '/blog/cron-expression-generator',
+    toolHref: '/devtools/cron-generator',
+    updated: 'December 2026',
+    updatedIso: '2026-12-28',
+    readTime: '13 min read',
+    category: 'Guides',
+    keywords: ['cron expression', 'crontab generator', 'cron schedule'],
+  },
+  {
+    slug: 'word-counter',
+    title: 'The form says 650 words, or maybe 4,000 characters',
+    description:
+      'How to tell a word limit from a character limit, count the same text the form will count, and stop guessing from a page estimate.',
+    href: '/blog/word-counter',
+    toolHref: '/tools/text-tools',
+    updated: 'December 2026',
+    updatedIso: '2026-12-28',
+    readTime: '11 min read',
+    category: 'Guides',
+    keywords: ['word counter', 'character counter', 'essay word count'],
+  },
+  {
+    slug: 'gpa-calculator',
+    title: 'My GPA is not the average of my letter grades',
+    description:
+      'Credit-weighted GPA in plain language, with a worked example, plus the courses that should stay out of the average.',
+    href: '/blog/gpa-calculator',
+    toolHref: '/students/gpa-calculator',
+    updated: 'December 2026',
+    updatedIso: '2026-12-28',
+    readTime: '12 min read',
+    category: 'Guides',
+    keywords: ['gpa calculator', 'how to calculate gpa', 'credit weighted gpa'],
+  },
+] as const;
